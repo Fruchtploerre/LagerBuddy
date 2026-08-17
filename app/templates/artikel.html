@@ -16,14 +16,14 @@
 {% if articles %}
 <div class="card p-0 overflow-hidden">
     <table class="table">
-        <thead><tr><th>Name</th><th>SKU</th><th>Bestand</th><th>Min. Bestand</th><th>Preis</th><th>Lagerort</th><th></th></tr></thead>
+        <thead><tr><th>Name</th><th>SKU</th><th class="text-center">Bestand</th><th class="text-center">Min. Bestand</th><th>Preis</th><th>Lagerort</th><th></th></tr></thead>
         <tbody>
         {% for a in articles %}
         <tr class="hover:bg-subtle">
             <td><a href="/artikel/{{ a.id }}" class="link hover:underline font-medium">{{ a.name }}</a></td>
             <td class="font-mono text-sm text-muted">{{ a.sku }}</td>
-            <td>{% if a.menge <= a.mindestbestand %}<span class="badge badge-warning">{{ a.menge }}</span>{% else %}<span class="badge badge-ok">{{ a.menge }}</span>{% endif %}</td>
-            <td class="text-muted text-sm">{{ a.mindestbestand }}</td>
+            <td class="text-center">{% if a.menge <= a.mindestbestand %}<span class="badge badge-warning">{{ a.menge }}</span>{% else %}<span class="badge badge-ok">{{ a.menge }}</span>{% endif %}</td>
+            <td class="text-center text-muted text-sm">{{ a.mindestbestand }}</td>
             <td>{{ a.preis|euro }}</td>
             <td class="text-muted text-sm">{{ a.lagerort or '&mdash;' }}</td>
             <td class="whitespace-nowrap">
