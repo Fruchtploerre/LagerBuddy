@@ -1,8 +1,20 @@
-# .gitignore
+# Daten
+/data/
 
+# Python
 __pycache__/
-*.pyc
-.env
-data/
-*.db
+*.py[cod]
+*.egg-info/
+.venv/
 venv/
+
+# IDE
+.vscode/
+.idea/
+
+# ENV
+.env
+
+# OS
+.DS_Store
+Thumbs.db

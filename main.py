@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 import secrets
+import os
 
 # Übersetzungen DE/EN
 _T = {
@@ -90,7 +91,6 @@ def parse_skus(text: str) -> list[str]:
     dann evtl. aneinandergehaengte EAN-Codes (13er- oder 8er-Bloecke) splitten. Leere ignorieren."""
     if not text:
         return []
-    import re
     cleaned = re.sub(r'[\r\n,;|\t ]+', '\n', text)
     parts = [s.strip() for s in cleaned.split('\n') if s.strip()]
     # Aneinandergehaengte Codes: nur Ziffern + keine Trenner + Laenge ist Vielfaches von 13 oder 8
@@ -105,8 +105,8 @@ def parse_skus(text: str) -> list[str]:
 from models import init_db, db_session
 
 # App initialisieren
-app = FastAPI(title="Lager-App")
-app.add_middleware(SessionMiddleware, secret_key=secrets.token_hex(32))
+app = FastAPI(title="LagerBuddy")
+app.add_middleware(SessionMiddleware, secret_key=os.environ.get("SECRET_KEY", secrets.token_hex(32)))
 app.mount("/static", StaticFiles(directory="/app/app/static"), name="static")
 templates = Jinja2Templates(directory="/app/app/templates")
 # Euro-Format-Filter (DE: Komma statt Punkt)
@@ -164,7 +164,7 @@ async def artikel_liste(request: Request, filter: str = ""):
 # --- Neu-Anlage -------------------------------------------------------
 @app.get("/artikel/neu", response_class=HTMLResponse)
 async def artikel_neu_form(request: Request):
-    return templates.TemplateResponse("artikel_neu.html", {"request": request})
+    return templates.TemplateResponse("artikel_neu.html", {"request": request, "lang": request.session.get("lang", "de")})
 
 @app.post("/artikel/neu")
 async def artikel_neu_submit(
@@ -184,7 +184,7 @@ async def artikel_neu_submit(
         errors["sku"] = "SKU ist Pflicht."
     if errors:
         return templates.TemplateResponse("artikel_neu.html", {
-            "request": request, "name": name, "sku": sku,
+            "request": request, "name": name, "sku": sku, "lang": request.session.get("lang", "de"),
             "menge": menge, "mindestbestand": mindestbestand,
             "lagerort": lagerort, "preis": preis, "notiz": notiz,
             "errors": errors,
@@ -206,7 +206,7 @@ async def artikel_bearbeiten_form(request: Request, item_id: int):
         row = conn.execute("SELECT * FROM artikel WHERE id=?", (item_id,)).fetchone()
     if not row:
         raise HTTPException(status_code=404, detail="Artikel nicht gefunden.")
-    return templates.TemplateResponse("artikel_edit.html", {"request": request, "article": dict(row)})
+    return templates.TemplateResponse("artikel_edit.html", {"request": request, "lang": request.session.get("lang", "de"), "article": dict(row)})
 
 @app.post("/artikel/{item_id}/edit")
 async def artikel_bearbeiten_submit(
@@ -232,7 +232,7 @@ async def artikel_bearbeiten_submit(
         with db_session() as conn:
             article = dict(conn.execute("SELECT * FROM artikel WHERE id=?", (item_id,)).fetchone())
         return templates.TemplateResponse("artikel_edit.html", {
-            "request": request, "article": article, "errors": errors,
+            "request": request, "article": article, "errors": errors, "lang": request.session.get("lang", "de")
         })
     with db_session() as conn:
         conn.execute(
@@ -273,7 +273,7 @@ async def artikel_loeschen_form(request: Request, item_id: int):
     if not article:
         raise HTTPException(status_code=404, detail="Artikel nicht gefunden.")
     return templates.TemplateResponse("artikel_loeschen.html", {
-        "request": request, "article": dict(article),
+        "request": request, "article": dict(article), "lang": request.session.get("lang", "de")
     })
 
 @app.post("/artikel/{item_id}/loeschen")
@@ -290,7 +290,7 @@ async def artikel_qr(item_id: int):
         row = conn.execute("SELECT * FROM artikel WHERE id=?", (item_id,)).fetchone()
     if not row:
         raise HTTPException(status_code=404, detail="Artikel nicht gefunden.")
-    data = f"https://lager-app.local/artikel/{row['id']}?sku={row['sku']}"
+    data = f"{os.environ.get('SITE_URL', 'http://localhost:8000')}/artikel/{row['id']}?sku={row['sku']}"
     qr = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_L, box_size=10, border=4)
     qr.add_data(data)
     qr.make(fit=True)
@@ -378,7 +378,7 @@ async def inventur_scanner_get(request: Request):
     sku_count = len(parse_skus(skus_text))
     
     return templates.TemplateResponse("inventur_scanner.html", {
-        "request": request,
+        "request": request, "lang": request.session.get("lang", "de"),
         "skus_text": skus_text,
         "sku_count": sku_count,
     })
@@ -426,7 +426,7 @@ async def inventur_auswerten(request: Request, skus_raw: str = Form("")):
     results.sort(key=lambda x: x["name"])
     
     return templates.TemplateResponse("inventur_abschluss.html", {
-        "request": request,
+        "request": request, "lang": request.session.get("lang", "de"),
         "results": results,
         "total_scans": total_scans,
     })

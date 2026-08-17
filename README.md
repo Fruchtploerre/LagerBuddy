@@ -1,79 +1,42 @@
-# Lager-App
+# LagerBuddy 🏪
 
-Eigenständige Lagerverwaltungs-App für Heim-/Bürobetriebe.
-
-## Stack
-
-- **Backend:** FastAPI + SQLite (SQL via sqlite3)
-- **Frontend:** Jinja2 Templates + Tailwind CSS (CDN) + globale CSS-Komponenten
-- **Deployment:** Docker Compose
+Einfache Lagerverwaltung mit Barcode-Scanner, QR-Codes und Inventur.
 
 ## Features
 
-- Dashboard mit Bestandsübersicht und Niederstands-Warnungen
-- Vollständiges CRUD für Artikel (Name, SKU, Menge, Mindestbestand, Lagerort, Preis, Notiz)
-- QR-Code pro Artikel (`/artikel/<id>/qr`)
-- Barcode (EAN-13 oder Code128) pro Artikel (`/artikel/<id>/barcode`)
-- Druckerfertiges Etikett mit QR + Barcode + Artikelinfos (`/artikel/<id>/etikett`)
+- **Artikel-CRUD** mit Bestandsführung
+- **QR-Code + Barcode** für jeden Artikel
+- **Druckbares Etikett** mit QR, Barcode und Artikelinfos
+- **Cmd+K-Suche** (Live-Suche über alle Artikel)
+- **Inventur** mit Massenscan (Barcode-Scanner oder Copy-Paste)
+- **DE/EN** Sprachumschaltung
+- **Dark/Light Mode**
 
 ## Schnellstart
 
 ```bash
-cd /opt/lager-app
+# 1. Config erstellen
+cp .env.example .env
+# SECRET_KEY in .env setzen (wichtig für Session-Sicherheit!)
+
+# 2. Starten
 docker compose up -d --build
+
+# 3. Öffnen
+http://localhost:9100
 ```
 
-Dann im Browser öffnen: http://127.0.0.1:9100
+## Umgebungsvariablen
 
-## Tests (curl)
+| Variable | Pflicht | Default | Beschreibung |
+|---|---|---|---|
+| `SECRET_KEY` | ✅ | — | Session-Verschlüsselung (mit `secrets.token_hex(32)` generieren) |
+| `SITE_URL` | — | `http://localhost:8000` | Öffentliche URL (für QR-Codes) |
+| `DATA_DIR` | — | `/app/data` | Pfad zur SQLite-Datenbank |
 
-```bash
-# Seiten prüfen
-curl -o /dev/null -s -w "%{http_code}" http://127.0.0.1:9100/
-curl -o /dev/null -s -w "%{http_code}" http://127.0.0.1:9100/artikel
-curl -o /dev/null -s -w "%{http_code}" http://127.0.0.1:9100/artikel/neu
+## Technik
 
-# Artikel anlegen
-curl -X POST http://127.0.0.1:9100/artikel/neu \
-  -d "name=SCH-M6&sku=SCH-M6-001&menge=50&mindestbestand=10&lagerort=Regal+A3&preis=0.15" \
-  -L -o /dev/null -s -w "%{http_code}"
-
-# QR-Code prüfen (file magic)
-curl -f http://127.0.0.1:9100/artikel/1/qr | file -
-
-# Barcode prüfen
-curl -f http://127.0.0.1:9100/artikel/1/barcode | file -
-```
-
-## Konfiguration
-
-| Variable      | Standard    | Beschreibung             |
-|---------------|-------------|--------------------------|
-| DATA_DIR      | /app/data   | Pfad zur SQLite-Datenbank |
-| Port          | 127.0.0.1:9100 | Exposed Port         |
-
-## Struktur
-
-```
-lagert-app/
-├── main.py              # FastAPI-App + alle Routen
-├── models.py            # SQLite-Init + db_session()
-├── app/
-│   ├── templates/       # Jinja2 HTML-Templates
-│   └── static/          # Globale CSS (/static/global.css)
-├── Dockerfile
-├── docker-compose.yml
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-## Sicherheit
-
-- Ports nur an `127.0.0.1` gebunden → kein öffentlicher Zugriff
-- Keine Secrets in Code oder DB
-- Datenpersistenz über Docker Volume (`./data:/app/data`)
-
-## Lizenz
-
-Alle Rechte bei Peer Jacqui.
+- **Backend:** Python / FastAPI + SQLite
+- **Frontend:** Jinja2 + Tailwind CSS (CDN) + Tabler Icons
+- **QR/Barcode:** qrcode[pil] + python-barcode
+- **Deploy:** Docker / Docker Compose
