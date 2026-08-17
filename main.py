@@ -1,11 +1,12 @@
 """Lager-App — FastAPI mit SQLite, Jinja2 und Tailwind."""
 import io
 import re
+from datetime import datetime
 import qrcode
 import barcode
 from barcode.writer import ImageWriter
-from fastapi import FastAPI, Form, Request, HTTPException
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi import FastAPI, Form, Request, HTTPException, Query
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
@@ -41,6 +42,8 @@ async def dashboard(request: Request):
         "request": request,
         "articles": articles,
         "warnings": warnings,
+        "total_menge": sum(a["menge"] for a in articles),
+        "gesamt_wert": sum(a["menge"] * a["preis"] for a in articles),
     })
 
 
@@ -218,4 +221,160 @@ async def artikel_etikett(request: Request, item_id: int):
         raise HTTPException(status_code=404, detail="Artikel nicht gefunden.")
     return templates.TemplateResponse("etikett.html", {
         "request": request, "article": dict(row),
+    })
+
+
+# --- Suche API --------------------------------------------------------
+@app.get("/api/suche", response_class=JSONResponse)
+async def api_suche(request: Request, q: str = Query(..., min_length=1)):
+    query = f"%{q}%"
+    with db_session() as conn:
+        rows = conn.execute(
+            "SELECT id, name, sku, menge FROM artikel WHERE name LIKE ? OR sku LIKE ? LIMIT 8",
+            (query, query)
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+# --- Inventur ---------------------------------------------------------
+
+@app.get("/inventur", response_class=HTMLResponse)
+async def inventur_uebersicht(request: Request):
+    """Übersicht: Alle Artikel anzeigen + Inventur starten."""
+    with db_session() as conn:
+        rows = conn.execute(
+            "SELECT * FROM artikel ORDER BY name"
+        ).fetchall()
+    articles = [dict(r) for r in rows]
+    has_running = request.session.get("inventur_active", False)
+    return templates.TemplateResponse("inventur.html", {
+        "request": request,
+        "articles": articles,
+        "has_running": has_running,
+    })
+
+@app.post("/inventur/start")
+async def inventur_start(request: Request):
+    """Inventur starten: Aktuelle Bestände als Soll merken + Scanner öffnen."""
+    request.session["inventur_active"] = True
+    request.session["inventur_soll"] = {}  # {artikel_id: soll_menge}
+    request.session["inventur_ist"] = {}   # {artikel_id: ist_menge}
+    with db_session() as conn:
+        rows = conn.execute(
+            "SELECT id, name, sku, menge FROM artikel ORDER BY name"
+        ).fetchall()
+    for r in rows:
+        d = dict(r)
+        request.session["inventur_soll"][str(d["id"])] = d["menge"]
+    return RedirectResponse("/inventur/scanner", status_code=303)
+
+@app.post("/inventur/scanner", response_class=HTMLResponse)
+@app.get("/inventur/scanner", response_class=HTMLResponse)
+async def inventur_scanner(request: Request,
+                           action: str = Form(None),
+                           artikel_id: int = Form(None),
+                           amount: int = Form(None)):
+    """Barcode-Scanner: POST setzt/ändert Ist-Menge; GET zeigt Scanner-Seite."""
+    if not request.session.get("inventur_active"):
+        return RedirectResponse("/inventur", status_code=303)
+    
+    # Artikel-ID wird als Text übergeben → umwandeln
+    if artikel_id is not None:
+        try:
+            artikel_id = int(artikel_id)
+        except (ValueError, TypeError):
+            artikel_id = None
+    
+    if action == "set" or action == "adjust":
+        ist = request.session.get("inventur_ist", {})
+        if action == "set" and artikel_id:
+            # Erstes Erfassen: Aktuelle Menge als Ist setzen
+            with db_session() as conn:
+                row = conn.execute("SELECT menge FROM artikel WHERE id=?", (artikel_id,)).fetchone()
+            if row:
+                ist[str(artikel_id)] = row["menge"]
+        elif action == "adjust" and artikel_id and amount is not None:
+            key = str(artikel_id)
+            current = ist.get(key, 0)
+            ist[key] = max(0, amount)
+        request.session["inventur_ist"] = ist
+    
+    soll = request.session.get("inventur_soll", {})
+    ist = request.session.get("inventur_ist", {})
+    
+    with db_session() as conn:
+        rows = conn.execute(
+            "SELECT id, name, sku, menge FROM artikel ORDER BY name"
+        ).fetchall()
+    articles = [dict(r) for r in rows]
+    
+    scanned_count = len(ist)
+    total_count = len(articles)
+    
+    return templates.TemplateResponse("inventur_scanner.html", {
+        "request": request,
+        "articles": articles,
+        "soll": soll,
+        "ist": ist,
+        "scanned_count": scanned_count,
+        "total_count": total_count,
+    })
+
+@app.get("/inventur/abschluss", response_class=HTMLResponse)
+async def inventur_abschluss(request: Request):
+    """Differenz berechnen, speichern, Bestand aktualisieren."""
+    if not request.session.get("inventur_active"):
+        return RedirectResponse("/inventur", status_code=303)
+    
+    soll = request.session.get("inventur_soll", {})
+    ist = request.session.get("inventur_ist", {})
+    
+    results = []
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    
+    with db_session() as conn:
+        for art_id_str, soll_menge in soll.items():
+            art_id = int(art_id_str)
+            ist_menge = ist.get(art_id_str, soll_menge)
+            differenz = ist_menge - soll_menge
+            
+            # Inventur-Eintrag speichern
+            conn.execute(
+                "INSERT INTO inventur (datum, artikel_id, soll, ist, differenz) VALUES (?, ?, ?, ?, ?)",
+                (now, art_id, soll_menge, ist_menge, differenz)
+            )
+            
+            # Bestand auf Ist aktualisieren
+            conn.execute(
+                "UPDATE artikel SET menge = ? WHERE id = ?",
+                (ist_menge, art_id)
+            )
+            
+            # Artikel-Name laden
+            row = conn.execute("SELECT name, sku FROM artikel WHERE id=?", (art_id,)).fetchone()
+            results.append({
+                "name": row["name"] if row else f"ID {art_id}",
+                "sku": row["sku"] if row else "",
+                "soll": soll_menge,
+                "ist": ist_menge,
+                "differenz": differenz,
+            })
+        
+        conn.commit()
+    
+    # Inventur-Session beenden
+    request.session["inventur_active"] = False
+    request.session.pop("inventur_soll", None)
+    request.session.pop("inventur_ist", None)
+    
+    positive = [r for r in results if r["differenz"] > 0]
+    negative = [r for r in results if r["differenz"] < 0]
+    
+    return templates.TemplateResponse("inventur_abschluss.html", {
+        "request": request,
+        "results": results,
+        "positive": positive,
+        "negative": negative,
+        "count_differences": len(positive) + len(negative),
+        "datum": now,
     })

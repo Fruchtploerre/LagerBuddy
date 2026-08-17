@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Inventur - Scanner{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+    <h1 class="page-title"><i class="ti ti-camera"></i> Inventur erfassen</h1>
+    <span class="badge badge-ok">{{ scanned_count }} / {{ total_count }}</span>
+</div>
+
+<!-- Kamera -->
+<div class="card mb-6">
+    <h2 class="text-lg font-semibold mb-3"><i class="ti ti-barcode"></i> Artikel scannen</h2>
+    
+    <div id="reader" style="width: 100%; max-width: 500px; margin: 0 auto 1rem auto;"></div>
+    
+    <form method="post" id="scan-form" onsubmit="return handleManual(event)">
+        <div class="space-y-4">
+            <div>
+                <label class="label">SKU eingeben</label>
+                <input type="text" id="barcode-input" name="sku" class="input" placeholder="SKU nach Eingabe...">
+            </div>
+            <button type="submit" class="btn btn-primary w-full"><i class="ti ti-check"></i> Bestätigen</button>
+        </div>
+    </form>
+</div>
+
+<!-- Erfasste Artikel -->
+<div class="card">
+    <h2 class="text-lg font-semibold mb-3">Erfassung ({{ scanned_count }} / {{ total_count }})</h2>
+    <table class="table">
+        <thead><tr><th>Name</th><th>SKU</th><th>Soll</th><th>Ist</th><th>Aktion</th></tr></thead>
+        <tbody>
+        {% for a in articles %}
+        <tr id="row-{{ a.id }}">
+            <td>{{ a.name }}</td>
+            <td class="font-mono text-sm">{{ a.sku }}</td>
+            <td>{{ soll[a.id|string] }}</td>
+            <td>
+                {% if a.id|string in ist %}
+                    <strong id="ist-{{ a.id }}">{{ ist[a.id|string] }}</strong>
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+            <td class="whitespace-nowrap">
+                {% if a.id|string not in ist %}
+                    <button type="button" onclick="scanArticle('{{ a.id }}', '{{ a.sku }}')" class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Scannen</button>
+                {% else %}
+                    <button type="button" onclick="changeMenge('{{ a.id }}', 1)" class="btn btn-outline btn-sm" title="+1"><i class="ti ti-plus"></i></button>
+                    <button type="button" onclick="changeMenge('{{ a.id }}', -1)" class="btn btn-outline btn-sm" title="-1"><i class="ti ti-minus"></i></button>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Aktionen -->
+<div class="flex gap-3 flex-wrap mt-4">
+    <a href="/inventur" class="btn btn-outline"><i class="ti ti-x"></i> Abbrechen</a>
+    <a href="/inventur/abschluss" class="btn btn-danger"><i class="ti ti-checks"></i> Inventur abschließen</a>
+</div>
+
+<!-- Barcode-Scanner Bibliothek -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<script>
+(function() {
+    var articleMap = {};
+    {% for a in articles %}
+    articleMap['{{ a.sku }}'] = { id: {{ a.id }}, sku: '{{ a.sku }}' };
+    {% endfor %}
+
+    // Kamerascanner starten
+    var html5QrCode = new Html5Qrcode("reader");
+    
+    function processBarcode(rawText) {
+        var raw = rawText.trim();
+        
+        // Wenn es eine URL ist, SKU extrahieren
+        var sku = raw;
+        var urlMatch = raw.match(/[?&]sku=([^&]+)/);
+        if (urlMatch) sku = urlMatch[1];
+        
+        // Lookup
+        var art = articleMap[sku];
+        if (!art) {
+            // Fuzzy: versuche Startmatch
+            for (var k in articleMap) {
+                if (k.indexOf(sku.substring(0, 3)) === 0 || sku.indexOf(k.substring(0, 3)) === 0) {
+                    art = articleMap[k];
+                    break;
+                }
+            }
+        }
+        
+        if (art) {
+            scanArticle(art.id, art.sku);
+        } else {
+            document.getElementById('barcode-input').value = sku;
+            alert('Artikel mit "' + sku + '" nicht gefunden.');
+        }
+    }
+    
+    function startCamera() {
+        html5QrCode.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 250, height: 250 } },
+            function(decodedText) {
+                html5QrCode.stop().catch(console.error);
+                processBarcode(decodedText);
+                setTimeout(startCamera, 3000);
+            },
+            function() {}
+        ).catch(function(e) { console.log('Kamera-Fehler:', e); });
+    }
+    
+    window.scanArticle = function(id, sku) {
+        var body = new URLSearchParams();
+        body.append('action', 'set');
+        body.append('artikel_id', String(id));
+        
+        fetch('/inventur/scanner', { method: 'POST', body: body })
+            .then(function(r) { return r.text(); })
+            .then(function() { location.reload(); })
+            .catch(console.error);
+    };
+    
+    window.changeMenge = function(id, delta) {
+        var span = document.getElementById('ist-' + id);
+        if (!span) return;
+        var val = parseInt(span.textContent) || 0;
+        var newVal = Math.max(0, val + delta);
+        
+        var body = new URLSearchParams();
+        body.append('action', 'adjust');
+        body.append('artikel_id', String(id));
+        body.append('amount', String(newVal));
+        
+        fetch('/inventur/scanner', { method: 'POST', body: body })
+            .then(function(r) { return r.text(); })
+            .then(function(html) {
+                span.textContent = newVal;
+            })
+            .catch(console.error);
+    };
+    
+    window.handleManual = function(e) {
+        e.preventDefault();
+        var input = document.getElementById('barcode-input');
+        var val = input.value.trim();
+        if (val) {
+            processBarcode(val);
+            input.value = '';
+        }
+        return false;
+    };
+    
+    startCamera();
+})();
+</script>
+{% endblock %}

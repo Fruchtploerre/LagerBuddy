@@ -30,6 +30,16 @@ def init_db():
                 preis REAL NOT NULL DEFAULT 0.0,
                 notiz TEXT NOT NULL DEFAULT ''
             );
+
+            CREATE TABLE IF NOT EXISTS inventur (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                datum TEXT NOT NULL,
+                artikel_id INTEGER NOT NULL,
+                soll INTEGER NOT NULL,
+                ist INTEGER NOT NULL,
+                differenz INTEGER NOT NULL,
+                FOREIGN KEY (artikel_id) REFERENCES artikel(id)
+            );
         """)
         conn.commit()
     finally:

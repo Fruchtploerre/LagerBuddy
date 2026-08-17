@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Inventur abgeschlossen{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+    <h1 class="page-title"><i class="ti ti-clipboard-check"></i> Inventur abgeschlossen</h1>
+</div>
+
+<!-- Zusammenfassung -->
+<div class="card mb-6 border-l-4 border-green-500">
+    <p class="mb-2">Inventur am <strong>{{ datum }}</strong> erfolgreich erfasst und Bestand aktualisiert.</p>
+    <p><strong>{{ count_differences }}</strong> Artikel mit Abweichung gefunden.</p>
+</div>
+
+{% if positive or negative %}
+<!-- Abweichungen -->
+<div class="card mb-6">
+    <h2 class="text-lg font-semibold mb-3">Differenzen</h2>
+    {% if positive %}
+    <h3 class="text-sm font-medium text-green-700 dark:text-green-400 mb-2">Mehr vorhanden (+{{ positive|length }})</h3>
+    <table class="table mb-4">
+        <thead><tr><th>Name</th><th>SKU</th><th>Soll</th><th>Ist</th><th>+Diff</th></tr></thead>
+        <tbody>
+        {% for r in positive %}
+        <tr>
+            <td>{{ r.name }}</td>
+            <td class="font-mono text-sm">{{ r.sku }}</td>
+            <td>{{ r.soll }}</td>
+            <td>{{ r.ist }}</td>
+            <td><span class="badge badge-ok">+{{ r.differenz }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    
+    {% if negative %}
+    <h3 class="text-sm font-medium text-red-700 dark:text-red-400 mb-2">Weniger vorhanden (–{{ negative|length }})</h3>
+    <table class="table">
+        <thead><tr><th>Name</th><th>SKU</th><th>Soll</th><th>Ist</th><th>-Diff</th></tr></thead>
+        <tbody>
+        {% for r in negative %}
+        <tr>
+            <td>{{ r.name }}</td>
+            <td class="font-mono text-sm">{{ r.sku }}</td>
+            <td>{{ r.soll }}</td>
+            <td>{{ r.ist }}</td>
+            <td><span class="badge badge-warning">{{ r.differenz }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% else %}
+<div class="card mb-6 border-l-4 border-blue-500">
+    <p class="text-gray-700 dark:text-gray-300"><i class="ti ti-circle-check"></i> Alle Artikel haben Soll = Ist — keine Abweichungen!</p>
+</div>
+{% endif %}
+
+<!-- Vollständige Tabelle -->
+<div class="card mb-6">
+    <h2 class="text-lg font-semibold mb-3">Alle Artikel ({{ results|length }})</h2>
+    <table class="table">
+        <thead><tr><th>Name</th><th>SKU</th><th>Soll</th><th>Ist</th><th>Differenz</th></tr></thead>
+        <tbody>
+        {% for r in results %}
+        <tr>
+            <td>{{ r.name }}</td>
+            <td class="font-mono text-sm">{{ r.sku }}</td>
+            <td>{{ r.soll }}</td>
+            <td>{{ r.ist }}</td>
+            <td>
+                {% if r.differenz == 0 %}
+                    <span class="badge badge-ok">0</span>
+                {% elif r.differenz > 0 %}
+                    <span class="badge badge-ok">+{{ r.differenz }}</span>
+                {% else %}
+                    <span class="badge badge-warning">{{ r.differenz }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="flex gap-3 flex-wrap">
+    <a href="/" class="btn btn-primary"><i class="ti ti-arrow-left"></i> Zurück zum Dashboard</a>
+</div>
+{% endblock %}

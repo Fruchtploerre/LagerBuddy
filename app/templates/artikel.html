@@ -2,7 +2,7 @@
 {% block content %}
 <div class="flex items-center justify-between mb-4">
     <h1 class="page-title">Artikel ({{ articles|length }})</h1>
-    <a href="/artikel/neu" class="btn btn-primary">+ Neuen Artikel</a>
+    <a href="/artikel/neu" class="btn btn-primary"><i class="ti ti-plus"></i> Neuen Artikel</a>
 </div>
 
 {% if articles %}
@@ -20,10 +20,15 @@
             <td>{{ "%.2f"|format(a.preis) }} &euro;</td>
             <td>{{ a.lagerort or '&mdash;' }}</td>
             <td class="whitespace-nowrap">
-                <a href="/artikel/{{ a.id }}/edit" class="nav-link">Bearbeiten</a> |
-                <a href="/artikel/{{ a.id }}/qr" class="nav-link">QR</a> |
-                <a href="/artikel/{{ a.id }}/etikett" class="nav-link">Etikett</a> |
-                <a href="/artikel/{{ a.id }}/loeschen" class="text-red-600 dark:text-red-400 hover:underline">L&ouml;schen</a>
+                <div class="split-btn" data-article="{{ a.id }}">
+                    <a href="/artikel/{{ a.id }}/edit" class="btn btn-outline btn-sm split-btn-main"><i class="ti ti-edit"></i></a>
+                    <button type="button" class="btn btn-outline btn-sm split-btn-arrow" onclick="this.parentElement.classList.toggle('active')"><i class="ti ti-chevron-down"></i></button>
+                    <div class="split-btn-dropdown">
+                        <a href="/artikel/{{ a.id }}/etikett" class="split-btn-item"><i class="ti ti-printer"></i> Etikett</a>
+                        <a href="/artikel/{{ a.id }}/qr" class="split-btn-item" target="_blank"><i class="ti ti-qrcode"></i> QR-Code</a>
+                        <a href="/artikel/{{ a.id }}/loeschen" class="split-btn-item danger"><i class="ti ti-trash"></i> Löschen</a>
+                    </div>
+                </div>
             </td>
         </tr>
         {% endfor %}

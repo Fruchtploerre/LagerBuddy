@@ -3,45 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Ael Lager{% endblock %}</title>
+    <title>{% block title %}Lager-App{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <link rel="stylesheet" href="/static/global.css">
-    <!-- Dark Mode Script VOR dem CDN -->
-    <script>
-    (function() {
-        const t = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        if (t === 'dark') document.documentElement.classList.add('dark');
-        updateUI();
-        function updateUI() {
-            const isDark = document.documentElement.classList.contains('dark');
-            var icon = document.getElementById('theme-icon');
-            var text = document.getElementById('theme-text');
-            if (icon) icon.textContent = isDark ? '&#9728;' : '&#9790;';
-            if (text) text.textContent = isDark ? 'Light' : 'Dark';
-        }
-        var btn = document.getElementById('theme-toggle');
-        if (btn) btn.addEventListener('click', function() {
-            document.documentElement.classList.toggle('dark');
-            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-            updateUI();
-        });
-    })();
-    </script>
 </head>
 <body class="min-h-screen flex flex-col bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
     <!-- Navigation -->
     <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
-            <div class="flex items-center gap-6">
-                <a href="/" class="text-xl font-bold text-blue-600 dark:text-blue-400">&Auml;l</a>
+            <div class="flex items-center gap-6 flex-wrap">
+                <a href="/" class="text-xl font-bold text-blue-600 dark:text-blue-400 flex items-center gap-2">
+                    <i class="ti ti-package"></i> Lager
+                </a>
                 <div class="flex items-center gap-4">
-                    <a href="/" class="nav-link">Dashboard</a>
-                    <a href="/artikel" class="nav-link">Artikel</a>
-                    <a href="/artikel/neu" class="btn btn-primary btn-sm">+ Neu</a>
+                    <a href="/" class="nav-link flex items-center gap-1"><i class="ti ti-dashboard"></i> Dashboard</a>
+                    <a href="/artikel" class="nav-link flex items-center gap-1"><i class="ti ti-list"></i> Artikel</a>
+                    <a href="/inventur" class="nav-link flex items-center gap-1"><i class="ti ti-clipboard-check"></i> Inventur</a>
                 </div>
             </div>
-            <button id="theme-toggle" type="button" class="btn btn-outline btn-sm">
-                <span id="theme-icon">&#9790;</span> <span id="theme-text">Dark</span>
-            </button>
+            <div class="relative flex items-center gap-2">
+                <!-- Suchfeld -->
+                <div id="search-container" class="relative">
+                    <input type="text" id="search-input" class="input input-sm w-52" placeholder="Suchen…" autocomplete="off">
+                    <div id="search-dropdown" class="hidden absolute right-0 top-full mt-1 w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50 max-h-80 overflow-y-auto">
+                        <div id="search-results" class="py-1"></div>
+                    </div>
+                </div>
+                <!-- Theme-Toggle -->
+                <button id="theme-toggle" type="button" class="btn btn-outline btn-sm">
+                    <span id="theme-icon">&#9790;</span> <span id="theme-text">Dark</span>
+                </button>
+            </div>
         </div>
     </nav>
 
@@ -53,8 +46,80 @@
     <!-- Footer -->
     <footer class="border-t border-gray-200 dark:border-gray-700 mt-8">
         <div class="max-w-6xl mx-auto px-4 py-4 text-center text-sm text-gray-400">
-            Lager-App v1.0
+            Lager-App v1.1
         </div>
     </footer>
+
+    <!-- Dark Mode Script AM ENDE von body -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Theme aus localStorage oder prefers-color-scheme
+        const stored = localStorage.getItem('theme');
+        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const initialTheme = stored || (systemDark ? 'dark' : 'light');
+        if (initialTheme === 'dark') document.documentElement.classList.add('dark');
+        updateUI();
+
+        function updateUI() {
+            var isDark = document.documentElement.classList.contains('dark');
+            var icon = document.getElementById('theme-icon');
+            var text = document.getElementById('theme-text');
+            if (icon) icon.textContent = isDark ? '&#9728;' : '&#9790;';
+            if (text) text.textContent = isDark ? 'Light' : 'Dark';
+        }
+
+        var btn = document.getElementById('theme-toggle');
+        if (btn) btn.addEventListener('click', function() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            updateUI();
+        });
+    });
+    </script>
+
+    <!-- Suchfeld JS -->
+    <script>
+    (function() {
+        var input = document.getElementById('search-input');
+        var dropdown = document.getElementById('search-dropdown');
+        var results = document.getElementById('search-results');
+        var timer = null;
+
+        if (!input || !dropdown || !results) return;
+
+        input.addEventListener('input', function() {
+            clearTimeout(timer);
+            var q = input.value.trim();
+            if (!q) { dropdown.classList.add('hidden'); return; }
+            timer = setTimeout(function() {
+                fetch('/api/suche?q=' + encodeURIComponent(q))
+                    .then(function(r) { return r.json(); })
+                    .then(function(items) {
+                        renderResults(items);
+                    });
+            }, 200);
+        });
+
+        function renderResults(items) {
+            if (!items.length) { dropdown.classList.add('hidden'); return; }
+            var html = '';
+            items.forEach(function(it) {
+                html += '<a href="/artikel/' + it.id + '" class="block px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">' +
+                    '<div class="font-medium">' + it.name + '</div>' +
+                    '<div class="text-xs text-gray-500 dark:text-gray-400">SKU: ' + it.sku + ' &middot; Menge: ' + it.menge + '</div>' +
+                    '</a>';
+            });
+            results.innerHTML = html;
+            dropdown.classList.remove('hidden');
+        }
+
+        // Klick au&ouml;erhalb schlie&szlig;t Dropdown
+        document.addEventListener('click', function(e) {
+            if (!document.getElementById('search-container').contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+    })();
+    </script>
 </body>
 </html>

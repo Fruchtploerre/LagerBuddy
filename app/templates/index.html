@@ -1,13 +1,56 @@
 {% extends "base.html" %}
 {% block content %}
-<h1 class="page-title">Dashboard</h1>
+<div class="flex items-center justify-between mb-6">
+    <h1 class="page-title">Dashboard</h1>
+    <a href="/artikel/neu" class="btn btn-primary"><i class="ti ti-plus"></i> Neuer Artikel</a>
+</div>
+
+<!-- Statistik-Karten -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="card flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-300">
+            <i class="ti ti-box text-xl"></i>
+        </div>
+        <div>
+            <p class="text-2xl font-bold">{{ articles|length }}</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Artikel</p>
+        </div>
+    </div>
+    <div class="card flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900 flex items-center justify-center text-green-600 dark:text-green-300">
+            <i class="ti ti-stack-2 text-xl"></i>
+        </div>
+        <div>
+            <p class="text-2xl font-bold">{{ total_menge }}</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Gesamt-Menge</p>
+        </div>
+    </div>
+    <div class="card flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900 flex items-center justify-center text-amber-600 dark:text-amber-300">
+            <i class="ti ti-alert-triangle text-xl"></i>
+        </div>
+        <div>
+            <p class="text-2xl font-bold {% if warnings|length > 0 %}text-amber-600 dark:text-amber-400{% endif %}">{{ warnings|length }}</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Niederbestand</p>
+        </div>
+    </div>
+    <div class="card flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900 flex items-center justify-center text-purple-600 dark:text-purple-300">
+            <i class="ti ti-coin-euro text-xl"></i>
+        </div>
+        <div>
+            <p class="text-2xl font-bold">{{ "%.2f"|format(gesamt_wert) }} &euro;</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Lagerwert</p>
+        </div>
+    </div>
+</div>
 
 <!-- Warnungen -->
 {% if warnings %}
 <div class="card mb-6 border-l-4 border-yellow-500">
-    <h2 class="text-lg font-semibold mb-2 text-yellow-700 dark:text-yellow-300">&#9888; Niederbestand</h2>
+    <h2 class="text-lg font-semibold mb-2 text-yellow-700 dark:text-yellow-300"><i class="ti ti-alert-triangle"></i> Niederbestand</h2>
     <table class="table">
-        <thead><tr><th>Name</th><th>SKU</th><th>Menge</th><th>Mindest</th><th>Lagerort</th></tr></thead>
+        <thead><tr><th>Name</th><th>SKU</th><th>Menge</th><th>Mindest</th><th>Lagerort</th><th></th></tr></thead>
         <tbody>
         {% for w in warnings %}
         <tr>
@@ -16,6 +59,7 @@
             <td><span class="badge badge-warning">{{ w.menge }}</span></td>
             <td>{{ w.mindestbestand }}</td>
             <td>{{ w.lagerort or '&mdash;' }}</td>
+            <td><a href="/artikel/{{ w.id }}/edit" class="btn btn-outline btn-sm"><i class="ti ti-plus"></i> Nachbestellen</a></td>
         </tr>
         {% endfor %}
         </tbody>
@@ -23,7 +67,7 @@
 </div>
 {% endif %}
 
-<!-- &Uuml;bersicht -->
+<!-- Übersicht -->
 <div class="card">
     <h2 class="text-lg font-semibold mb-3">Alle Artikel ({{ articles|length }})</h2>
     {% if articles %}
@@ -32,22 +76,29 @@
         <tbody>
         {% for a in articles %}
         <tr>
-            <td>{{ a.id }}</td>
-            <td><a href="/artikel/{{ a.id }}" class="text-blue-600 dark:text-blue-400 hover:underline">{{ a.name }}</a></td>
-            <td>{{ a.sku }}</td>
+            <td class="text-gray-500 dark:text-gray-400">{{ a.id }}</td>
+            <td><a href="/artikel/{{ a.id }}" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">{{ a.name }}</a></td>
+            <td class="font-mono text-sm">{{ a.sku }}</td>
             <td>{% if a.menge <= a.mindestbestand %}<span class="badge badge-warning">{{ a.menge }}</span>{% else %}<span class="badge badge-ok">{{ a.menge }}</span>{% endif %}</td>
             <td>{{ "%.2f"|format(a.preis) }} &euro;</td>
             <td>{{ a.lagerort or '&mdash;' }}</td>
             <td>
-                <a href="/artikel/{{ a.id }}/edit" class="nav-link">Bearbeiten</a>
-                <a href="/artikel/{{ a.id }}/loeschen" class="text-red-600 dark:text-red-400 hover:underline">L&ouml;schen</a>
+                <div class="split-btn" data-article="{{ a.id }}">
+                    <a href="/artikel/{{ a.id }}/edit" class="btn btn-outline btn-sm split-btn-main"><i class="ti ti-edit"></i></a>
+                    <button type="button" class="btn btn-outline btn-sm split-btn-arrow" onclick="this.parentElement.classList.toggle('active')"><i class="ti ti-chevron-down"></i></button>
+                    <div class="split-btn-dropdown">
+                        <a href="/artikel/{{ a.id }}/etikett" class="split-btn-item"><i class="ti ti-printer"></i> Etikett</a>
+                        <a href="/artikel/{{ a.id }}/qr" class="split-btn-item" target="_blank"><i class="ti ti-qrcode"></i> QR-Code</a>
+                        <a href="/artikel/{{ a.id }}/loeschen" class="split-btn-item danger"><i class="ti ti-trash"></i> Löschen</a>
+                    </div>
+                </div>
             </td>
         </tr>
         {% endfor %}
         </tbody>
     </table>
     {% else %}
-    <p class="empty-state">Noch keine Artikel vorhanden.<br><a href="/artikel/neu" class="btn btn-primary mt-2">Ersten Artikel anlegen</a></p>
+    <p class="empty-state"><i class="ti ti-package-off text-4xl block mb-2"></i>Noch keine Artikel vorhanden.<br><a href="/artikel/neu" class="btn btn-primary mt-2">Ersten Artikel anlegen</a></p>
     {% endif %}
 </div>
 {% endblock %}
