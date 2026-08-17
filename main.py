@@ -76,6 +76,7 @@ _T = {
     "SKU-Nummern hier eingeben, scannen oder einfgen...": ["Enter SKU numbers, scan or paste...", "Enter SKU numbers, scan or paste..."],
     "Zurück zum Dashboard": ["Back to Dashboard", "Back to Dashboard"],
     "Inventur starten": ["Start Inventory", "Start Inventory"],
+    "Eine SKU pro Zeile.": ["One SKU per line.", "One SKU per line."],
 }
 def __(text, lang="de"):
     # Keys im Dict sind die deutschen Texte
