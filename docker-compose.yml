@@ -1,5 +1,5 @@
 services:
-  lager-app:
+  lagerbuddy:
     build: .
     ports:
       - "9100:8000"
