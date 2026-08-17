@@ -1,24 +1,26 @@
 {% extends "base.html" %}
 {% block content %}
+<!-- Toolbar -->
 <div class="flex items-center justify-between mb-4">
-    <h1 class="text-lg font-semibold"><i class="ti ti-list"></i> Artikel</h1>
-    <a href="/artikel/neu" class="btn btn-primary"><i class="ti ti-plus"></i> Neuen Artikel</a>
+    <div class="flex items-center gap-2 text-sm text-muted">
+        <span class="badge badge-ok">{{ articles|length }}</span> Artikel
+    </div>
+    <button type="button" class="btn btn-primary" onclick="document.getElementById('modal-neu').classList.remove('hidden')"><i class="ti ti-plus"></i> Neuer Artikel</button>
 </div>
 
 {% if articles %}
-<div class="card">
+<div class="card p-0 overflow-hidden">
     <table class="table">
-        <thead><tr><th>ID</th><th>Name</th><th>SKU</th><th>Menge</th><th>Mindest</th><th>Preis</th><th>Lagerort</th><th>Aktionen</th></tr></thead>
+        <thead><tr><th>Name</th><th>SKU</th><th>Menge</th><th>Mindestbestand</th><th>Preis</th><th>Lagerort</th><th></th></tr></thead>
         <tbody>
         {% for a in articles %}
-        <tr>
-            <td>{{ a.id }}</td>
-            <td><a href="/artikel/{{ a.id }}" class="link hover:underline">{{ a.name }}</a></td>
-            <td>{{ a.sku }}</td>
+        <tr class="hover:bg-subtle">
+            <td><a href="/artikel/{{ a.id }}" class="link hover:underline font-medium">{{ a.name }}</a></td>
+            <td class="font-mono text-sm text-muted">{{ a.sku }}</td>
             <td>{% if a.menge <= a.mindestbestand %}<span class="badge badge-warning">{{ a.menge }}</span>{% else %}<span class="badge badge-ok">{{ a.menge }}</span>{% endif %}</td>
-            <td>{{ a.mindestbestand }}</td>
+            <td class="text-muted text-sm">{{ a.mindestbestand }}</td>
             <td>{{ "%.2f"|format(a.preis) }} &euro;</td>
-            <td>{{ a.lagerort or '&mdash;' }}</td>
+            <td class="text-muted text-sm">{{ a.lagerort or '&mdash;' }}</td>
             <td class="whitespace-nowrap">
                 <div class="split-btn" data-article="{{ a.id }}">
                     <a href="/artikel/{{ a.id }}/edit" class="btn btn-outline btn-sm split-btn-main"><i class="ti ti-edit"></i></a>
@@ -37,20 +39,62 @@
 </div>
 {% else %}
 <div class="card">
-    <p class="empty-state">Keine Artikel vorhanden.<br><a href="/artikel/neu" class="btn btn-primary mt-2">Artikel anlegen</a></p>
+    <p class="empty-state">Keine Artikel vorhanden.<br><button type="button" class="btn btn-primary mt-2" onclick="document.getElementById('modal-neu').classList.remove('hidden')">Artikel anlegen</button></p>
 </div>
 {% endif %}
+
+<!-- Modal: Neuer Artikel -->
+<div id="modal-neu" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(0,0,0,0.5);">
+    <div class="card max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold">Neuen Artikel anlegen</h2>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('modal-neu').classList.add('hidden')"><i class="ti ti-x"></i></button>
+        </div>
+        <form method="post" action="/artikel/neu" class="space-y-4">
+            <div>
+                <label class="label">Name</label>
+                <input type="text" name="name" class="input" required>
+            </div>
+            <div>
+                <label class="label">SKU</label>
+                <input type="text" name="sku" class="input" required>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="label">Menge</label>
+                    <input type="number" name="menge" class="input" value="0" min="0">
+                </div>
+                <div>
+                    <label class="label">Mindestbestand</label>
+                    <input type="number" name="mindestbestand" class="input" value="0" min="0">
+                </div>
+            </div>
+            <div>
+                <label class="label">Preis (&euro;)</label>
+                <input type="number" name="preis" class="input" step="0.01" value="0">
+            </div>
+            <div>
+                <label class="label">Lagerort</label>
+                <input type="text" name="lagerort" class="input" placeholder="z.B. Regal A">
+            </div>
+            <div>
+                <label class="label">Notiz</label>
+                <textarea name="notiz" class="input" rows="2"></textarea>
+            </div>
+            <div class="flex gap-3 justify-end">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-neu').classList.add('hidden')">Abbrechen</button>
+                <button type="submit" class="btn btn-primary"><i class="ti ti-check"></i> Speichern</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
 // Split-Button: Klick außerhalb schließt Dropdowns
 document.addEventListener('click', function(e) {
-    var target = e.target;
-    var insideSplitBtn = target.closest('.split-btn');
-    if (!insideSplitBtn) {
-        var buttons = document.querySelectorAll('.split-btn');
-        for (var i = 0; i < buttons.length; i++) {
-            buttons[i].classList.remove('active');
-        }
-    }
+    document.querySelectorAll('.split-btn').forEach(function(s) {
+        if (!s.contains(e.target)) s.classList.remove('active');
+    });
 });
 </script>
 {% endblock %}

@@ -1,49 +1,29 @@
 {% extends "base.html" %}
 {% block content %}
-<!-- Statistik-Karten -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-    <div class="card flex items-center gap-3">
-        <div class="icon-box icon-blue">
-            <i class="ti ti-box text-xl"></i>
-        </div>
-        <div>
-            <p class="text-2xl font-bold">{{ articles|length }}</p>
-            <p class="text-xs text-muted">Artikel</p>
-        </div>
+<!-- Statistik-Karten (zentriert, Label über Wert) -->
+<div class="flex justify-center gap-4 mb-8 flex-wrap">
+    <div class="card flex flex-col items-center text-center min-w-[10rem]">
+        <p class="text-xs text-muted uppercase tracking-wider mb-1">Artikel</p>
+        <p class="text-3xl font-bold">{{ articles|length }}</p>
     </div>
-    <div class="card flex items-center gap-3">
-        <div class="icon-box icon-green">
-            <i class="ti ti-stack-2 text-xl"></i>
-        </div>
-        <div>
-            <p class="text-2xl font-bold">{{ total_menge }}</p>
-            <p class="text-xs text-muted">Gesamt-Menge</p>
-        </div>
+    <div class="card flex flex-col items-center text-center min-w-[10rem]">
+        <p class="text-xs text-muted uppercase tracking-wider mb-1">Gesamt-Menge</p>
+        <p class="text-3xl font-bold">{{ total_menge }}</p>
     </div>
-    <div class="card flex items-center gap-3">
-        <div class="icon-box icon-amber">
-            <i class="ti ti-alert-triangle text-xl"></i>
-        </div>
-        <div>
-            <p class="text-2xl font-bold {% if warnings|length > 0 %}text-amber-600 dark:text-amber-400{% endif %}">{{ warnings|length }}</p>
-            <p class="text-xs text-muted">Niederbestand</p>
-        </div>
+    <div class="card flex flex-col items-center text-center min-w-[10rem]">
+        <p class="text-xs text-muted uppercase tracking-wider mb-1">Niederbestand</p>
+        <p class="text-3xl font-bold {% if warnings|length > 0 %}text-amber-600 dark:text-amber-400{% endif %}">{{ warnings|length }}</p>
     </div>
-    <div class="card flex items-center gap-3">
-        <div class="icon-box icon-purple">
-            <i class="ti ti-coin-euro text-xl"></i>
-        </div>
-        <div>
-            <p class="text-2xl font-bold">{{ "%.2f"|format(gesamt_wert) }} &euro;</p>
-            <p class="text-xs text-muted">Lagerwert</p>
-        </div>
+    <div class="card flex flex-col items-center text-center min-w-[10rem]">
+        <p class="text-xs text-muted uppercase tracking-wider mb-1">Lagerwert</p>
+        <p class="text-3xl font-bold">{{ "%.2f"|format(gesamt_wert) }} &euro;</p>
     </div>
 </div>
 
 <!-- Warnungen -->
 {% if warnings %}
 <div class="card mb-6 border-l-4 border-yellow-500">
-    <h2 class="text-lg font-semibold mb-2 text-yellow-700 dark:text-yellow-300"><i class="ti ti-alert-triangle"></i> Niederbestand</h2>
+    <h2 class="text-sm font-semibold mb-3 uppercase tracking-wider text-yellow-700 dark:text-yellow-300"><i class="ti ti-alert-triangle"></i> Niederbestand</h2>
     <table class="table">
         <thead><tr><th>Name</th><th>SKU</th><th>Menge</th><th>Mindest</th><th>Lagerort</th><th></th></tr></thead>
         <tbody>
@@ -61,24 +41,4 @@
     </table>
 </div>
 {% endif %}
-
-<!-- Aktionen: Split-Button -->
-<div class="flex justify-center gap-3 mt-6">
-    <div class="split-btn" onclick="this.classList.toggle('active')">
-        <a href="/artikel/neu" class="btn btn-primary split-btn-main"><i class="ti ti-plus"></i> Neuer Artikel</a>
-        <button type="button" class="btn btn-primary split-btn-arrow" onclick="event.stopPropagation();this.parentElement.classList.toggle('active')"><i class="ti ti-chevron-down"></i></button>
-        <div class="split-btn-dropdown">
-            <a href="/artikel" class="split-btn-item"><i class="ti ti-list"></i> Alle Artikel verwalten</a>
-            <a href="/inventur" class="split-btn-item"><i class="ti ti-clipboard-check"></i> Inventur</a>
-        </div>
-    </div>
-</div>
-
-<script>
-document.addEventListener('click', function(e) {
-    document.querySelectorAll('.split-btn').forEach(function(s) {
-        if (!s.contains(e.target)) s.classList.remove('active');
-    });
-});
-</script>
 {% endblock %}
