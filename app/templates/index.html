@@ -2,22 +2,18 @@
 {% block content %}
 <div class="mx-auto max-w-4xl flex justify-center items-stretch gap-5 flex-wrap mb-8 min-h-[12rem]">
     <div class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6">
-        <div class="icon-box icon-blue"><i class="ti ti-box text-xl"></i></div>
         <p class="text-xs text-muted uppercase tracking-wider">Artikel</p>
         <p class="text-3xl font-bold">{{ articles|length }}</p>
     </div>
     <div class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6">
-        <div class="icon-box icon-green"><i class="ti ti-stack-2 text-xl"></i></div>
         <p class="text-xs text-muted uppercase tracking-wider">Gesamt-Menge</p>
         <p class="text-3xl font-bold">{{ total_menge }}</p>
     </div>
     <div class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6">
-        <div class="icon-box icon-amber"><i class="ti ti-alert-triangle text-xl"></i></div>
         <p class="text-xs text-muted uppercase tracking-wider">Niederbestand</p>
         <p class="text-3xl font-bold {% if warnings|length > 0 %}text-amber-600 dark:text-amber-400{% endif %}">{{ warnings|length }}</p>
     </div>
     <div class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6">
-        <div class="icon-box icon-purple"><i class="ti ti-coin-euro text-xl"></i></div>
         <p class="text-xs text-muted uppercase tracking-wider">Lagerwert</p>
         <p class="text-3xl font-bold">{{ "%.2f"|format(gesamt_wert) }} &euro;</p>
     </div>
