@@ -4,13 +4,13 @@
 <div class="flex items-center justify-between mb-6">
     <h1 class="text-lg font-semibold"><i class="ti ti-barcode"></i> {{ "Scannen"|t(lang) }}</h1>
     {% if sku_count > 0 %}
-    <span class="badge badge-ok">{{ sku_count }} Skus erfasst</span>
+    <span class="badge badge-ok">{{ sku_count }} {{ "SKUs erfasst"|t(lang) }}</span>
     {% endif %}
 </div>
 
 <!-- Hinweis -->
 <div class="card mb-6">
-    <p class="text-sm text-muted">SKUs per Barcode-Scanner einscannen, eintippen oder einf&uuml;gen — eine {{ "SKU"|t(lang) }} pro Zeile. Die App z&auml;hlt am Ende automatisch, wie oft jede {{ "SKU"|t(lang) }} vorkommt (= neuer Bestand).</p>
+    <p class="text-sm text-muted">{{ "SKUs per Barcode-Scanner einscannen, eintippen oder einfgen — eine SKU pro Zeile."|t(lang) }} {{ "Die App zählt am Ende automatisch, wie oft jede SKU vorkommt ( = neuer Bestand)."|t(lang) }}</p>
 </div>
 
 <!-- Formular mit Textarea -->
@@ -18,7 +18,7 @@
     <div class="card mb-6">
         <label class="label" for="sku-textarea">SKU-Felder</label>
         <textarea id="sku-textarea" name="skus_raw" rows="20" 
-                  placeholder="SKU-Nummern hier eingeben, scannen oder einf&uuml;gen...&#10;Eine {{ "SKU"|t(lang) }} pro Zeile."
+                  placeholder="{{ "SKU-Nummern hier eingeben, scannen oder einfgen..."|t(lang) }}&#10;Eine {{ "SKU"|t(lang) }} pro Zeile."
                   class="input font-mono text-sm">{{ skus_text }}</textarea>
     </div>
 

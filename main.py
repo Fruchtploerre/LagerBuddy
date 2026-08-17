@@ -70,12 +70,17 @@ _T = {
     "App zählt selbst, zeigt Ergebnis + Differenz.": ["App counts automatically, shows result + difference.", "App counts automatically, shows result + difference."],
     "Erfassungsergebnis": ["Scan Result", "Scan Result"],
     "Prüfe die erfassten Mengen.": ["Review the recorded quantities.", "Review the recorded quantities."],
+    "SKUs erfasst": ["SKUs recorded", "SKUs recorded"],
+    "SKUs per Barcode-Scanner einscannen, eintippen oder einfgen — eine SKU pro Zeile.": ["Scan SKUs with barcode scanner, type or paste — one SKU per line.", "Scan SKUs with barcode scanner, type or paste — one SKU per line."],
+    "Die App zählt am Ende automatisch, wie oft jede SKU vorkommt ( = neuer Bestand).": ["The app automatically counts how often each SKU appears (= new stock).", "The app automatically counts how often each SKU appears (= new stock)."],
+    "SKU-Nummern hier eingeben, scannen oder einfgen...": ["Enter SKU numbers, scan or paste...", "Enter SKU numbers, scan or paste..."],
 }
 def __(text, lang="de"):
+    # Keys im Dict sind die deutschen Texte
+    if lang == "de":
+        return text
     e = _T.get(text)
-    if e:
-        return e[0] if lang == "de" else e[1]
-    return text
+    return e[1] if e and len(e) > 1 else text
 
 def parse_skus(text: str) -> list[str]:
     """SKU-Text parsen: Trennzeichen (Zeilenumbruch, Komma, Tab, Semikolon, Pipe, Leerzeichen) ersetzen,
