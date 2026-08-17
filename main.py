@@ -37,6 +37,9 @@ app = FastAPI(title="Lager-App")
 app.add_middleware(SessionMiddleware, secret_key=secrets.token_hex(32))
 app.mount("/static", StaticFiles(directory="/app/app/static"), name="static")
 templates = Jinja2Templates(directory="/app/app/templates")
+# Euro-Format-Filter (DE: Komma statt Punkt)
+templates.env.filters["euro"] = lambda v: f"{v:,.2f} €".replace(",", "X").replace(".", ",").replace("X", ".")
+templates.env.globals["now_year"] = datetime.now().year
 
 # Datenbank initialisieren
 init_db()

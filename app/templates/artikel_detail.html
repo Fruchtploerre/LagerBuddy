@@ -9,7 +9,7 @@
         <tr><th>Menge</th><td>{% if article.menge <= article.mindestbestand %}<span class="badge badge-warning">{{ article.menge }}</span>{% else %}<span class="badge badge-ok">{{ article.menge }}</span>{% endif %}</td></tr>
         <tr><th>Mindestbestand</th><td>{{ article.mindestbestand }}</td></tr>
         <tr><th>Lagerort</th><td>{{ article.lagerort or '&mdash;' }}</td></tr>
-        <tr><th>Preis</th><td>{{ "%.2f"|format(article.preis) }} &euro;</td></tr>
+        <tr><th>Preis</th><td>{{ article.preis|euro }}</td></tr>
         <tr><th>Notiz</th><td>{{ article.notiz or '&mdash;' }}</td></tr>
     </table>
     <div class="flex gap-3 flex-wrap">

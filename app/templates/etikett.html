@@ -48,7 +48,7 @@
                 <div class="name">{{ article.name }}</div>
                 <div class="zeile"><span>SKU:</span><span>{{ article.sku }}</span></div>
                 <div class="zeile"><span>Lagerort:</span><span>{{ article.lagerort or '—' }}</span></div>
-                <div class="zeile"><span>Preis:</span><span>{{ "%.2f"|format(article.preis) }} €</span></div>
+                <div class="zeile"><span>Preis:</span><span>{{ article.preis|euro }}</span></div>
                 {% if article.menge <= article.mindestbestand %}
                 <div class="zeile"><span>Warnung:</span><span class="menge-stark">Niederbestand!</span></div>
                 {% endif %}

@@ -15,7 +15,7 @@
     </a>
     <a href="/artikel" class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6 hover:scale-105 transition-transform cursor-pointer">
         <p class="text-xs text-muted uppercase tracking-wider">Lagerwert</p>
-        <p class="text-3xl font-bold">{{ "%.2f"|format(gesamt_wert) }} &euro;</p>
+        <p class="text-3xl font-bold">{{ gesamt_wert|euro }}</p>
     </a>
 </div>
 {% endblock %}

@@ -24,7 +24,7 @@
             <td class="font-mono text-sm text-muted">{{ a.sku }}</td>
             <td>{% if a.menge <= a.mindestbestand %}<span class="badge badge-warning">{{ a.menge }}</span>{% else %}<span class="badge badge-ok">{{ a.menge }}</span>{% endif %}</td>
             <td class="text-muted text-sm">{{ a.mindestbestand }}</td>
-            <td>{{ "%.2f"|format(a.preis) }} &euro;</td>
+            <td>{{ a.preis|euro }}</td>
             <td class="text-muted text-sm">{{ a.lagerort or '&mdash;' }}</td>
             <td class="whitespace-nowrap">
                 <div class="split-btn" data-article="{{ a.id }}">
