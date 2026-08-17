@@ -60,7 +60,7 @@ async def dashboard(request: Request):
                 warnings.append(row)
             articles.append(row)
     return templates.TemplateResponse("index.html", {
-        "request": request,
+        "request": request, "lang": request.session.get("lang", "de"),
         "articles": articles,
         "warnings": warnings,
         "total_menge": sum(a["menge"] for a in articles),
@@ -82,7 +82,7 @@ async def artikel_liste(request: Request, filter: str = ""):
             ).fetchall()
     articles = [dict(r) for r in rows]
     return templates.TemplateResponse("artikel.html", {
-        "request": request,
+        "request": request, "lang": request.session.get("lang", "de"),
         "articles": articles,
         "filter": filter,
     })
@@ -179,7 +179,7 @@ async def artikel_detail(request: Request, item_id: int):
     if not row:
         raise HTTPException(status_code=404, detail="Artikel nicht gefunden.")
     return templates.TemplateResponse("artikel_detail.html", {
-        "request": request, "article": dict(row),
+        "request": request, "lang": request.session.get("lang", "de"), "article": dict(row),
     })
 
 # API: Artikel-Daten als JSON (für Edit-Modal)
@@ -256,7 +256,7 @@ async def artikel_etikett(request: Request, item_id: int):
     if not row:
         raise HTTPException(status_code=404, detail="Artikel nicht gefunden.")
     return templates.TemplateResponse("etikett.html", {
-        "request": request, "article": dict(row),
+        "request": request, "lang": request.session.get("lang", "de"), "article": dict(row),
     })
 
 
@@ -282,7 +282,7 @@ async def inventur_uebersicht(request: Request):
     skus_text = request.session.get("inventur_skus", "")
     sku_count = len(parse_skus(skus_text))
     return templates.TemplateResponse("inventur.html", {
-        "request": request,
+        "request": request, "lang": request.session.get("lang", "de"),
         "has_running": has_session,
         "skus_text": skus_text,
         "sku_count": sku_count,
@@ -380,3 +380,11 @@ async def inventur_finalize(request: Request):
     request.session.pop("inventur_skus", None)
     
     return RedirectResponse("/inventur", status_code=303)
+
+# --- Sprachumschaltung -------------------------------------------------
+@app.get("/lang/{code}")
+async def language_switch(request: Request, code: str):
+    if code in ("de", "en"):
+        request.session["lang"] = code
+    ref = request.headers.get("Referer", "/")
+    return RedirectResponse(ref, status_code=303)
