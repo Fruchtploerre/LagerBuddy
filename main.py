@@ -13,6 +13,14 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 import secrets
 
+def parse_skus(text: str) -> list[str]:
+    """SKU-Text parsen: alle Trennzeichen (Zeilenumbruch, Komma, Tab, Semikolon, Pipe) ersetzen, trimmen, leere ignorieren."""
+    if not text:
+        return []
+    import re
+    cleaned = re.sub(r'[\r\n,;|\t]+', '\n', text)
+    return [s.strip() for s in cleaned.split('\n') if s.strip()]
+
 from models import init_db, db_session
 
 # App initialisieren
@@ -245,7 +253,7 @@ async def inventur_uebersicht(request: Request):
     """Inventur-Startseite."""
     has_session = request.session.get("inventur_active", False)
     skus_text = request.session.get("inventur_skus", "")
-    sku_count = len([s for s in skus_text.strip().split('\n') if s.strip()]) if skus_text else 0
+    sku_count = len(parse_skus(skus_text))
     return templates.TemplateResponse("inventur.html", {
         "request": request,
         "has_running": has_session,
@@ -267,7 +275,7 @@ async def inventur_scanner_get(request: Request):
         return RedirectResponse("/inventur", status_code=303)
     
     skus_text = request.session.get("inventur_skus", "")
-    sku_count = len([s for s in skus_text.strip().split('\n') if s.strip()])
+    sku_count = len(parse_skus(skus_text))
     
     return templates.TemplateResponse("inventur_scanner.html", {
         "request": request,
@@ -287,8 +295,8 @@ async def inventur_auswerten(request: Request, skus_raw: str = Form("")):
     if not request.session.get("inventur_active"):
         return RedirectResponse("/inventur", status_code=303)
     
-    # SKUs speichern und zaehlen
-    lines = [line.strip() for line in skus_raw.split('\n') if line.strip()]
+    # SKUs speichern und zaehlen (alle Trennzeichen tolerant)
+    lines = parse_skus(skus_raw)
     request.session["inventur_skus"] = skus_raw
     sku_counter = Counter(lines)
     total_scans = len(lines)
@@ -330,7 +338,7 @@ async def inventur_finalize(request: Request):
         return RedirectResponse("/inventur", status_code=303)
     
     skus_text = request.session.get("inventur_skus", "")
-    lines = [line.strip() for line in skus_text.split('\n') if line.strip()]
+    lines = parse_skus(skus_text)
     sku_counter = Counter(lines)
     
     with db_session() as conn:
