@@ -67,15 +67,21 @@ async def dashboard(request: Request):
 
 # --- Artikel-Liste ----------------------------------------------------
 @app.get("/artikel", response_class=HTMLResponse)
-async def artikel_liste(request: Request):
+async def artikel_liste(request: Request, filter: str = ""):
     with db_session() as conn:
-        rows = conn.execute(
-            "SELECT * FROM artikel ORDER BY name"
-        ).fetchall()
+        if filter == "niederbestand":
+            rows = conn.execute(
+                "SELECT * FROM artikel WHERE menge <= mindestbestand ORDER BY name"
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM artikel ORDER BY name"
+            ).fetchall()
     articles = [dict(r) for r in rows]
     return templates.TemplateResponse("artikel.html", {
         "request": request,
         "articles": articles,
+        "filter": filter,
     })
 
 

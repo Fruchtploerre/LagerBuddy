@@ -2,8 +2,13 @@
 {% block content %}
 <!-- Toolbar -->
 <div class="flex items-center justify-between mb-4">
-    <div class="flex items-center gap-2 text-sm text-muted">
+    <div class="flex items-center gap-2">
+        {% if filter == 'niederbestand' %}
+        <span class="badge badge-warning"><i class="ti ti-alert-triangle"></i> Niederbestand-Filter</span>
+        <a href="/artikel" class="text-sm link hover:underline">Alle anzeigen</a>
+        {% else %}
         <span class="badge badge-ok">{{ articles|length }}</span> Artikel
+        {% endif %}
     </div>
     <button type="button" class="btn btn-primary" onclick="document.getElementById('modal-neu').classList.remove('hidden')"><i class="ti ti-plus"></i> Neuer Artikel</button>
 </div>

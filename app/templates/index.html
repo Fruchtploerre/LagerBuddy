@@ -1,42 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="mx-auto max-w-4xl flex justify-center items-stretch gap-5 flex-wrap mb-8 min-h-[12rem]">
-    <div class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6">
+    <a href="/artikel" class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6 hover:scale-105 transition-transform cursor-pointer">
         <p class="text-xs text-muted uppercase tracking-wider">Artikel</p>
         <p class="text-3xl font-bold">{{ articles|length }}</p>
-    </div>
-    <div class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6">
+    </a>
+    <a href="/artikel" class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6 hover:scale-105 transition-transform cursor-pointer">
         <p class="text-xs text-muted uppercase tracking-wider">Gesamt-Menge</p>
         <p class="text-3xl font-bold">{{ total_menge }}</p>
-    </div>
-    <div class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6">
+    </a>
+    <a href="/artikel?filter=niederbestand" class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6 hover:scale-105 transition-transform cursor-pointer {% if warnings|length > 0 %}border-yellow-500{% endif %}">
         <p class="text-xs text-muted uppercase tracking-wider">Niederbestand</p>
         <p class="text-3xl font-bold {% if warnings|length > 0 %}text-amber-600 dark:text-amber-400{% endif %}">{{ warnings|length }}</p>
-    </div>
-    <div class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6">
+    </a>
+    <a href="/artikel" class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6 hover:scale-105 transition-transform cursor-pointer">
         <p class="text-xs text-muted uppercase tracking-wider">Lagerwert</p>
         <p class="text-3xl font-bold">{{ "%.2f"|format(gesamt_wert) }} &euro;</p>
-    </div>
+    </a>
 </div>
-
-{% if warnings %}
-<div class="card mb-6 border-l-4 border-yellow-500">
-    <h2 class="text-sm font-semibold mb-3 uppercase tracking-wider text-yellow-700 dark:text-yellow-300"><i class="ti ti-alert-triangle"></i> Niederbestand</h2>
-    <table class="table">
-        <thead><tr><th>Name</th><th>SKU</th><th>Menge</th><th>Mindest</th><th>Lagerort</th><th></th></tr></thead>
-        <tbody>
-        {% for w in warnings %}
-        <tr>
-            <td><a href="/artikel/{{ w.id }}" class="link hover:underline">{{ w.name }}</a></td>
-            <td>{{ w.sku }}</td>
-            <td><span class="badge badge-warning">{{ w.menge }}</span></td>
-            <td>{{ w.mindestbestand }}</td>
-            <td>{{ w.lagerort or '&mdash;' }}</td>
-            <td><a href="/artikel/{{ w.id }}/edit" class="btn btn-outline btn-sm"><i class="ti ti-plus"></i> Nachbestellen</a></td>
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% endif %}
 {% endblock %}
