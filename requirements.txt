@@ -6,3 +6,5 @@ sqlalchemy==2.0.*
 qrcode[pil]==8.2
 python-barcode==0.16.*
 Pillow==11.*
+itsdangerous==2.2.*
+starlette==0.46.*

@@ -4,9 +4,9 @@ from contextlib import contextmanager
 from pathlib import Path
 import os
 
-DB_PATH = Path(os.environ.get("DATA_DIR", "/app/data")) / "lager.db"
-DB_PATH.mkdir(parents=True, exist_ok=True)
-DB_PATH = DB_PATH / "lager.db"
+DATA_DIR = Path(os.environ.get("DATA_DIR", "/app/data"))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+DB_PATH = DATA_DIR / "lager.db"
 
 def get_conn():
     conn = sqlite3.connect(str(DB_PATH))
