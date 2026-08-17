@@ -64,11 +64,11 @@
                     <input id="such-eingabe" type="text" autocomplete="off" spellcheck="false"
                            class="w-full pl-12 pr-16 py-4 text-base bg-transparent outline-none placeholder-text-placeholder"
                            placeholder="Suchen… (Cmd+K)">
-                    <kbd class="absolute right-4 text-[10px] bg-subtle border border-border-light rounded px-1.5 py-0.5 text-muted">Esc</kbd>
+                    <kbd class="absolute right-4 text-[10px] bg-subtle border border-border-light rounded px-1.5 py-0.5 text-muted">{{ "Esc"|t(lang) }}</kbd>
                 </div>
                 <div id="such-ergebnisse" class="max-h-[24rem] overflow-y-auto p-2"></div>
                 <div id="such-hinweis" class="px-4 py-3 text-xs text-muted border-t border-solid border-border">
-                    ↑↓ navigieren · Enter öffnen · Esc schließen
+                    ↑↓ navigieren · Enter öffnen · {{ "Esc"|t(lang) }} schließen
                 </div>
             </div>
         </div>
@@ -151,7 +151,7 @@
                 hinweis.textContent = 'Keine Treffer für „' + esc(q) + '"';
                 return;
             }
-            hinweis.textContent = '↑↓ navigieren · Enter öffnen · Esc schließen';
+            hinweis.textContent = '↑↓ navigieren · Enter öffnen · {{ "Esc"|t(lang) }} schließen';
             for (var i = 0; i < liste.length; i++) {
                 var item = liste[i];
                 var a = document.createElement('a');
@@ -232,7 +232,7 @@
             } else if (ev.key === 'Enter') {
                 ev.preventDefault();
                 oeffneTreffer();
-            } else if (ev.key === 'Escape') {
+            } else if (ev.key === '{{ "Esc"|t(lang) }}ape') {
                 ev.preventDefault();
                 schliessePalette();
             }
@@ -242,7 +242,7 @@
             if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') {
                 ev.preventDefault();
                 if (offen()) { schliessePalette(); } else { oeffnePalette(); }
-            } else if (ev.key === 'Escape' && offen()) {
+            } else if (ev.key === '{{ "Esc"|t(lang) }}ape' && offen()) {
                 ev.preventDefault();
                 schliessePalette();
             }

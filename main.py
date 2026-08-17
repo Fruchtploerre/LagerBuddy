@@ -53,6 +53,23 @@ _T = {
     "Alter Bestand": ["Old Stock", "Old Stock"],
     "Neuer Bestand (Scans)": ["New Stock (Scans)", "New Stock (Scans)"],
     "Differenz": ["Difference", "Difference"],
+    "Esc": ["Esc", "Esc"],
+    "Aktualisieren": ["Update", "Update"],
+    "Niederbestand-Filter": ["Low Stock Filter", "Low Stock Filter"],
+    "Artikel löschen": ["Delete Article", "Delete Article"],
+    "Ja, löschen": ["Yes, delete", "Yes, delete"],
+    "Möchtest du": ["Do you really want to", "Do you really want to"],
+    "wirklich unwiderruflich löschen?": ["permanently delete?", "permanently delete?"],
+    "SKU-Felder": ["SKU Fields", "SKU Fields"],
+    "So funktioniert's:": ["How it works:", "How it works:"],
+    "Massen-Scan:": ["Batch scan:", "Batch scan:"],
+    "Barcode-Scanner an die Artikel halten – Skus landen automatisch im Textfeld.": ["Hold barcode scanner to items – SKUs are added automatically.", "Hold barcode scanner to items – SKUs are added automatically."],
+    "Manuell:": ["Manual:", "Manual:"],
+    "Einfach direkt tippen (eine SKU pro Zeile).": ["Just type (one SKU per line).", "Just type (one SKU per line)."],
+    "Auswerten:": ["Evaluate:", "Evaluate:"],
+    "App zählt selbst, zeigt Ergebnis + Differenz.": ["App counts automatically, shows result + difference.", "App counts automatically, shows result + difference."],
+    "Erfassungsergebnis": ["Scan Result", "Scan Result"],
+    "Prüfe die erfassten Mengen.": ["Review the recorded quantities.", "Review the recorded quantities."],
 }
 def __(text, lang="de"):
     e = _T.get(text)

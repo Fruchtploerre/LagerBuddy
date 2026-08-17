@@ -4,7 +4,7 @@
 <div class="flex items-center justify-between mb-4">
     <div class="flex items-center gap-2">
         {% if filter == 'niederbestand' %}
-        <span class="badge badge-warning"><i class="ti ti-alert-triangle"></i> Niederbestand-Filter</span>
+        <span class="badge badge-warning"><i class="ti ti-alert-triangle"></i> {{ "Niederbestand-Filter"|t(lang) }}</span>
         <a href="/artikel" class="text-sm link hover:underline">{{ "Alle anzeigen"|t(lang) }}</a>
         {% else %}
         <span class="badge badge-ok">{{ articles|length }}</span> {{ "Artikel"|t(lang) }}
