@@ -49,6 +49,16 @@
     --color-badge-warning-fg: #92400e;
     --color-badge-ok-bg: #dcfce7;
     --color-badge-ok-fg: #166534;
+
+    /* Icon-Boxen (Statistik-Karten) */
+    --icon-blue-bg: #dbeafe;
+    --icon-blue: #2563eb;
+    --icon-green-bg: #dcfce7;
+    --icon-green: #16a34a;
+    --icon-amber-bg: #fef3c7;
+    --icon-amber: #d97706;
+    --icon-purple-bg: #f3e8ff;
+    --icon-purple: #9333ea;
 }
 
 .dark {
@@ -79,6 +89,16 @@
     --color-badge-warning-fg: #fbbf24;
     --color-badge-ok-bg: rgba(22,101,52,0.4);
     --color-badge-ok-fg: #4ade80;
+
+    /* Icon-Boxen (Statistik-Karten) */
+    --icon-blue-bg: #1e3a5f;
+    --icon-blue: #60a5fa;
+    --icon-green-bg: #14532d;
+    --icon-green: #4ade80;
+    --icon-amber-bg: #451a03;
+    --icon-amber: #fbbf24;
+    --icon-purple-bg: #3b0764;
+    --icon-purple: #c084fc;
 }
 
 /* --- Seiten-Hintergrund (folgt .dark-Klasse) --- */
@@ -300,7 +320,12 @@ body {
     margin-bottom: 0.25rem;
 }
 
-/* --- Hilfs-Klassen für Layout --- */
+/* --- Hilfs-Klassen --- */
+.icon-box { width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; }
+.icon-blue { background: var(--icon-blue-bg); color: var(--icon-blue); }
+.icon-green { background: var(--icon-green-bg); color: var(--icon-green); }
+.icon-amber { background: var(--icon-amber-bg); color: var(--icon-amber); }
+.icon-purple { background: var(--icon-purple-bg); color: var(--icon-purple); }
 .page-title {
     font-size: 1.5rem;
     font-weight: 700;

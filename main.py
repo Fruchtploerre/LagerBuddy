@@ -1,6 +1,7 @@
 """Lager-App — FastAPI mit SQLite, Jinja2 und Tailwind."""
 import io
 import re
+from collections import Counter
 from datetime import datetime
 import qrcode
 import barcode
@@ -237,121 +238,80 @@ async def api_suche(request: Request, q: str = Query(..., min_length=1)):
 
 
 # --- Inventur ---------------------------------------------------------
+# Vereinfacht: Masseinscan via Textarea, keine DB-Tabelle pro Scan.
 
 @app.get("/inventur", response_class=HTMLResponse)
 async def inventur_uebersicht(request: Request):
-    """Übersicht: Inventur starten."""
-    has_running = request.session.get("inventur_active", False)
+    """Inventur-Startseite."""
+    has_session = request.session.get("inventur_active", False)
+    skus_text = request.session.get("inventur_skus", "")
+    sku_count = len([s for s in skus_text.strip().split('\n') if s.strip()]) if skus_text else 0
     return templates.TemplateResponse("inventur.html", {
         "request": request,
-        "has_running": has_running,
+        "has_running": has_session,
+        "skus_text": skus_text,
+        "sku_count": sku_count,
     })
 
 @app.post("/inventur/start")
 async def inventur_start(request: Request):
-    """Inventur starten: Neue Inventur-Zeile erstellen + zum Scanner."""
+    """Inventur starten: Session setzen -> Scanner."""
     request.session["inventur_active"] = True
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    with db_session() as conn:
-        cur = conn.execute(
-            "INSERT INTO inventur (datum, status) VALUES (?, 'aktiv')",
-            (now,)
-        )
-        request.session["inventur_id"] = cur.lastrowid
-    return RedirectResponse("/inventur/scanner", status_code=303)
-
-@app.post("/inventur/scanner", response_class=HTMLResponse)
-async def inventur_scanner_post(request: Request, wert: str = Form("")):
-    """Barcode/Manuell erfassen: Wert in scan_log speichern."""
-    if not request.session.get("inventur_active"):
-        return RedirectResponse("/inventur", status_code=303)
-    
-    val = wert.strip()
-    if val:
-        inv_id = request.session.get("inventur_id")
-        if inv_id:
-            with db_session() as conn:
-                conn.execute(
-                    "INSERT INTO inventur_scan_log (inventur_id, wert) VALUES (?, ?)",
-                    (inv_id, val)
-                )
+    request.session.pop("inventur_skus", None)
     return RedirectResponse("/inventur/scanner", status_code=303)
 
 @app.get("/inventur/scanner", response_class=HTMLResponse)
 async def inventur_scanner_get(request: Request):
-    """Scanner-Seite: Kamera + manuelle Eingabe + gescannte Liste."""
+    """Scanner: Textarea + Kamera."""
     if not request.session.get("inventur_active"):
         return RedirectResponse("/inventur", status_code=303)
     
-    inv_id = request.session.get("inventur_id")
-    
-    # Gescannte Werte zählen
-    scan_counts = []
-    if inv_id:
-        with db_session() as conn:
-            srows = conn.execute(
-                "SELECT wert, COUNT(*) as anzahl FROM inventur_scan_log WHERE inventur_id=? GROUP BY wert ORDER BY wert",
-                (inv_id,)
-            ).fetchall()
-            for s in srows:
-                d = dict(s)
-                # Artikel-Namen suchen
-                art = conn.execute(
-                    "SELECT name, sku, menge FROM artikel WHERE sku=?",
-                    (d["wert"], d["wert"])
-                ).fetchone()
-                d["name"] = art["name"] if art else ""
-                d["sku"] = art["sku"] if art else ""
-                d["alter_bestand"] = art["menge"] if art else 0
-                scan_counts.append(d)
-    
-    total_scans = sum(s["anzahl"] for s in scan_counts)
+    skus_text = request.session.get("inventur_skus", "")
+    sku_count = len([s for s in skus_text.strip().split('\n') if s.strip()])
     
     return templates.TemplateResponse("inventur_scanner.html", {
         "request": request,
-        "scan_counts": scan_counts,
-        "total_scans": total_scans,
+        "skus_text": skus_text,
+        "sku_count": sku_count,
     })
 
-@app.get("/inventur/abschluss", response_class=HTMLResponse)
-async def inventur_abschluss_view(request: Request):
-    """Vorschau: Unterschiede anzeigen, aber noch NICHT aktualisieren."""
+@app.post("/inventur/scanner")
+async def inventur_scanner_post(request: Request):
+    """Scanner: POST wird ignoriert (alles passiert client-seitig)."""
+    return RedirectResponse("/inventur/scanner", status_code=303)
+
+
+@app.post("/inventur/auswerten", response_class=HTMLResponse)
+async def inventur_auswerten(request: Request, skus_raw: str = Form("")):
+    """Textarea-Wert parsen, SKUs zaehlen, Ergebnis vorbereiten."""
     if not request.session.get("inventur_active"):
         return RedirectResponse("/inventur", status_code=303)
     
-    inv_id = request.session.get("inventur_id")
+    # SKUs speichern und zaehlen
+    lines = [line.strip() for line in skus_raw.split('\n') if line.strip()]
+    request.session["inventur_skus"] = skus_raw
+    sku_counter = Counter(lines)
+    total_scans = len(lines)
+    
+    # Ergebnisse: pro SKU den Artikel suchen
     results = []
+    seen_skus = sorted(set(lines))
     
     with db_session() as conn:
-        # Alle Skus aus scan_log holen
-        skus = conn.execute(
-            "SELECT DISTINCT wert FROM inventur_scan_log WHERE inventur_id=?",
-            (inv_id,)
-        ).fetchall()
-        
-        for row in skus:
-            wert = row["wert"]
-            # Anzahl der Scans für diesen Wert
-            anzahl_row = conn.execute(
-                "SELECT COUNT(*) as cnt FROM inventur_scan_log WHERE inventur_id=? AND wert=?",
-                (inv_id, wert)
-            ).fetchone()
-            scan_anzahl = anzahl_row["cnt"]
-            
-            # Artikel finden
+        for sku in seen_skus:
             art = conn.execute(
                 "SELECT id, name, sku, menge FROM artikel WHERE sku=?",
-                (wert, wert)
+                (sku,)
             ).fetchone()
             
             alter_bestand = art["menge"] if art else 0
             
             results.append({
-                "name": art["name"] if art else "Unbekannt (" + wert + ")",
-                "sku": wert,
+                "name": art["name"] if art else f"Unbekannt ({sku})",
+                "sku": sku,
                 "alter_bestand": alter_bestand,
-                "neuer_bestand": scan_anzahl,
-                "differenz": scan_anzahl - alter_bestand,
+                "neuer_bestand": sku_counter[sku],
+                "differenz": sku_counter[sku] - alter_bestand,
             })
     
     # Sortiert nach Name
@@ -360,50 +320,28 @@ async def inventur_abschluss_view(request: Request):
     return templates.TemplateResponse("inventur_abschluss.html", {
         "request": request,
         "results": results,
-        "datum": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "inv_id": inv_id,
+        "total_scans": total_scans,
     })
 
-@app.post("/inventur/finalize", response_class=HTMLResponse)
+@app.post("/inventur/finalize")
 async def inventur_finalize(request: Request):
-    """Inventur abschließen: Bestände aktualisieren + Session beenden."""
+    """Bestaende aktualisieren: UPDATE artikel SET menge=?, Session beenden."""
     if not request.session.get("inventur_active"):
         return RedirectResponse("/inventur", status_code=303)
     
-    inv_id = request.session.get("inventur_id")
+    skus_text = request.session.get("inventur_skus", "")
+    lines = [line.strip() for line in skus_text.split('\n') if line.strip()]
+    sku_counter = Counter(lines)
     
     with db_session() as conn:
-        # Für jede SKU im scan_log: SET menge = COUNT(*)
-        entries = conn.execute(
-            "SELECT wert, COUNT(*) as cnt FROM inventur_scan_log WHERE inventur_id=? GROUP BY wert",
-            (inv_id,)
-        ).fetchall()
-        
-        updated_count = 0
-        for e in entries:
-            wert = e["wert"]
-            new_menge = e["cnt"]
-            # Artikel aktualisieren (by sku)
+        for sku, count in sku_counter.items():
             conn.execute(
                 "UPDATE artikel SET menge=? WHERE sku=?",
-                (new_menge, wert)
+                (count, sku)
             )
-            updated_count += 1
-        
-        # scan_log aufräumen
-        conn.execute("DELETE FROM inventur_scan_log WHERE inventur_id=?", (inv_id,))
-        
-        # alte inventur_scan auch aufräumen
-        try:
-            conn.execute("DELETE FROM inventur_scan WHERE inventur_id=?", (inv_id,))
-        except:
-            pass
-    
-    # Inventur als abgeschlossen markieren
-    with db_session() as conn:
-        conn.execute("UPDATE inventur SET status='abgeschlossen' WHERE id=?", (inv_id,))
     
     request.session["inventur_active"] = False
-    request.session.pop("inventur_id", None)
+    request.session["inventur_session"] = "abgeschlossen"
+    request.session.pop("inventur_skus", None)
     
-    return RedirectResponse("/inventur/abschluss", status_code=303)
+    return RedirectResponse("/inventur", status_code=303)

@@ -2,108 +2,103 @@
 {% block title %}Inventur - Scanner{% endblock %}
 {% block content %}
 <div class="flex items-center justify-between mb-6">
-    <h1 class="page-title"><i class="ti ti-camera"></i> Inventur erfassen</h1>
-    <span class="badge badge-ok">{{ total_scans }} erfasst</span>
-</div>
-
-<!-- Kamera und Eingabe -->
-<div class="card mb-6">
-    <h2 class="text-lg font-semibold mb-3"><i class="ti ti-barcode"></i> Barcode scannen / SKU eingeben</h2>
-    
-    <div id="reader" style="width: 100%; max-width: 500px; margin: 0 auto 1rem auto;"></div>
-    
-    <form method="post" onsubmit="return handleManual(event)">
-        <div class="space-y-4">
-            <div>
-                <label class="label">SKU oder Barcode</label>
-                <input type="text" id="barcode-input" name="wert" class="input" placeholder="SKU nach Eingabe..." autofocus>
-            </div>
-            <button type="submit" class="btn btn-primary w-full"><i class="ti ti-plus"></i> Erfassen</button>
-        </div>
-    </form>
-</div>
-
-<!-- Gescannte Artikel -->
-<div class="card mb-6">
-    <h2 class="text-lg font-semibold mb-3">Gescannte SKUs ({{ scan_counts|length }})</h2>
-    {% if scan_counts %}
-    <table class="table">
-        <thead><tr><th>Name</th><th>SKU</th><th>Alter Bestand</th><th>Scans</th></tr></thead>
-        <tbody>
-        {% for s in scan_counts %}
-        <tr>
-            <td>{{ s.name or '—' }}</td>
-            <td class="font-mono text-sm">{{ s.sku or s.wert }}</td>
-            <td>{% if s.alter_bestand > 0 %}<span class="badge badge-ok">{{ s.alter_bestand }}</span>{% else %}—{% endif %}</td>
-            <td><strong>{{ s.anzahl }}</strong></td>
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p class="empty-state"><i class="ti ti-scan-off text-4xl block mb-2"></i>Noch keine Artikel gescannt.</p>
+    <h1 class="page-title"><i class="ti ti-camera"></i> SKU erfassen</h1>
+    {% if sku_count > 0 %}
+    <span class="badge badge-ok">{{ sku_count }} Skus erfasst</span>
     {% endif %}
 </div>
 
-<!-- Aktionen -->
-<div class="flex gap-3 flex-wrap mt-4">
-    <a href="/inventur" class="btn btn-outline"><i class="ti ti-x"></i> Abbrechen</a>
-    <a href="/inventur/abschluss" class="btn btn-danger"><i class="ti ti-checks"></i> Inventur abschließen</a>
+<!-- Hinweis -->
+<div class="card mb-6 border-l-4 border-blue-500">
+    <p class="text-sm text-muted">Eine SKU pro Zeile — entweder per Barcode-Scanner oder manuell tippen.</p>
 </div>
+
+<!-- Formular mit Textarea + Kamera -->
+<form method="post" action="/inventur/auswerten" id="scan-form">
+    <div class="card mb-6">
+        <label class="label" for="sku-textarea">SKU-Felder</label>
+        <textarea id="sku-textarea" name="skus" rows="20" 
+                  placeholder="SKU-Nummern hier eingeben oder per Barcode-Scanner einscannen...&#10;Eine SKU pro Zeile."
+                  class="input font-mono text-sm">{{ skus_text }}</textarea>
+    </div>
+
+    <!-- Kamera-Scan -->
+    <div class="card mb-6">
+        <h2 class="text-lg font-semibold mb-3"><i class="ti ti-barcode"></i> Barcode scannen</h2>
+        <div id="reader" style="width: 100%; max-width: 400px; margin: 0 auto;"></div>
+        <div class="mt-3 flex gap-3">
+            <button type="button" id="btn-kamera-start" class="btn btn-primary" onclick="startCamera()">
+                <i class="ti ti-camera"></i> Kamera starten
+            </button>
+            <button type="button" id="btn-kamera-stopp" class="btn btn-outline hidden" onclick="stopCamera()">
+                <i class="ti ti-player-stop-filled"></i> Kamera stoppen
+            </button>
+        </div>
+        <p class="text-xs text-muted mt-2">Halte den Barcode in die Kamera — der Wert wird automatisch angefuegt.</p>
+    </div>
+
+    <!-- Aktionen -->
+    <div class="flex gap-3 flex-wrap">
+        <button type="submit" class="btn btn-primary btn-lg"><i class="ti ti-checks"></i> Fertig — Auswerten</button>
+        <a href="/inventur" class="btn btn-outline"><i class="ti ti-x"></i> Abbrechen</a>
+    </div>
+</form>
 
 <!-- Barcode-Scanner Bibliothek -->
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <script>
 (function() {
-    // Alle Skus aus Templates holen für Fuzzy-Lookup
-    var articleMap = {};
-    {% for s in scan_counts %}
-    articleMap['{{ s.wert }}'] = { name: '{{ s.name }}', sku: '{{ s.sku }}' };
-    {% endfor %}
+    var textarea = document.getElementById('sku-textarea');
+    var html5QrCode = null;
+    var kameraLaeuft = false;
 
-    function processBarcode(rawText) {
-        var raw = rawText.trim();
-        // Wenn URL: SKU extrahieren
-        var sku = raw;
-        var urlMatch = raw.match(/[?&]sku=([^&]+)/);
-        if (urlMatch) sku = urlMatch[1];
-        
-        // Input-Feld befüllen und absenden
-        document.getElementById('barcode-input').value = sku;
-        // Kurze Verzögerung damit User's den Scan sieht, dann auto-submit
-        setTimeout(function() {
-            document.querySelector('form').requestSubmit();
-        }, 300);
+    function appendSku(sku) {
+        var val = textarea.value.trim();
+        if (val && !val.endsWith('\n')) {
+            val += '\n';
+        }
+        textarea.value = val + sku + '\n';
+        // Cursor ans Ende
+        textarea.selectionStart = textarea.selectionEnd = textarea.value.length;
+        textarea.focus();
     }
 
     function startCamera() {
-        var html5QrCode = new Html5Qrcode("reader");
+        if (kameraLaeuft) return;
+        
+        html5QrCode = new Html5Qrcode("reader");
         html5QrCode.start(
             { facingMode: "environment" },
             { fps: 10, qrbox: { width: 250, height: 250 } },
             function(decodedText) {
-                html5QrCode.stop().catch(console.error);
-                processBarcode(decodedText);
-                setTimeout(startCamera, 3000);
+                // Barcodewert ans Textarea anhaengen
+                appendSku(decodedText.trim());
+                // Kamera weiterlaufen lassen für naechsten Scan
             },
             function() {}
-        ).catch(function(e) { console.log('Kamera-Fehler:', e); });
+        ).then(function() {
+            kameraLaeuft = true;
+            document.getElementById('btn-kamera-start').classList.add('hidden');
+            document.getElementById('btn-kamera-stopp').classList.remove('hidden');
+        }).catch(function(e) {
+            console.error('Kamera-Fehler:', e);
+            alert('Kamera konnte nicht gestartet werden: ' + e);
+        });
     }
 
-    window.handleManual = function(e) {
-        e.preventDefault();
-        var input = document.getElementById('barcode-input');
-        var val = input.value.trim();
-        if (val) {
-            // Formular direkt absenden
-            var form = document.querySelector('form');
-            form.submit();
-        }
-        return false;
-    };
+    function stopCamera() {
+        if (!html5QrCode || !kameraLaeuft) return;
+        html5QrCode.stop().then(function() {
+            kameraLaeuft = false;
+            document.getElementById('btn-kamera-start').classList.remove('hidden');
+            document.getElementById('btn-kamera-stopp').classList.add('hidden');
+        }).catch(function(e) {
+            console.error('Kamera-Stopp-Fehler:', e);
+        });
+    }
 
-    startCamera();
+    // Beim Absenden leeren wir das Textarea nicht, sondern zeigen es nochmal auf der Ergebnis-Seite
 })();
 </script>
 {% endblock %}

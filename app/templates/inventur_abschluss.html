@@ -1,21 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Inventur abgeschlossen{% endblock %}
+{% block title %}Inventur - Auswertung{% endblock %}
 {% block content %}
 <div class="flex items-center justify-between mb-6">
-    <h1 class="page-title"><i class="ti ti-clipboard-check"></i> Inventur-Vorschau</h1>
+    <h1 class="page-title"><i class="ti ti-clipboard-check"></i> Inventur-Auswertung</h1>
 </div>
 
-<!-- Vorschau-Hinweis -->
+<!-- Ergebnis-Hinweis -->
 <div class="card mb-6 border-l-4 border-blue-500">
-    <p class="mb-2">Prüfe die erfassten Mengen. Mit „Bestand aktualisieren" wird der Lagerbestand angepasst.</p>
-    <p><strong>{{ results|length }}</strong> Artikel erfasst, insgesamt {{ total_scans }} Scans.</p>
-    <form method="post" action="/inventur/finalize" style="margin-top: 1rem;">
-        <button type="submit" class="btn btn-primary"><i class="ti ti-checks"></i> Bestand aktualisieren</button>
-    </form>
+    <p class="mb-2">Prüfe die erfassten Mengen. Mit „Bestand aktualisieren" wird der Lagerbestand uebernommen.</p>
+    <p><strong>{{ results|length }}</strong> SKU(s) erfasst, {{ total_scans }} Scan(s).</p>
 </div>
 
 {% if results %}
-<!-- Differenzen-Tabelle -->
+<!-- Ergebnistabelle -->
 <div class="card mb-6">
     <h2 class="text-lg font-semibold mb-3">Erfassungsergebnis</h2>
     <table class="table">
@@ -43,7 +40,11 @@
 </div>
 {% endif %}
 
+<!-- Aktionen -->
 <div class="flex gap-3 flex-wrap">
+    <form method="post" action="/inventur/finalize" onsubmit="return confirm('Bestaende jetzt aktualisieren?')">
+        <button type="submit" class="btn btn-primary btn-lg"><i class="ti ti-checks"></i> Bestand aktualisieren</button>
+    </form>
     <a href="/inventur/scanner" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Weiter scannen</a>
     <a href="/" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Zurück zum Dashboard</a>
 </div>

@@ -1,26 +1,26 @@
 {% extends "base.html" %}
+{% block title %}Inventur{% endblock %}
 {% block content %}
 <div class="flex items-center justify-between mb-6">
     <h1 class="page-title"><i class="ti ti-clipboard-check"></i> Inventur</h1>
 </div>
 
-{% if has_running %}
+<!-- Anleitung -->
 <div class="card mb-6 border-l-4 border-blue-500">
-    <p class="mb-3 text-strong">Aktuell läuft eine Inventur.</p>
-    <div class="flex gap-3">
-        <a href="/inventur/scanner" class="btn btn-primary"><i class="ti ti-camera"></i> Weiter zur Scanner</a>
-        <a href="/inventur/abschluss" class="btn btn-outline"><i class="ti ti-checks"></i> Abschluss prüfen</a>
-    </div>
+    <p class="mb-2 text-sm">So funktioniert's:</p>
+    <ul class="text-sm space-y-1 ml-4 list-disc">
+        <li><strong>Massen-Scan:</strong> Barcode-Scanner an die Artikel halten – Skus landen automatisch im Textfeld.</li>
+        <li><strong>Manuell:</strong> Einfach direkt tippen (eine SKU pro Zeile).</li>
+        <li><strong>Auswerten:</strong> App zaehlt selbst, zeigt Ergebnis + Differenz.</li>
+        <li><strong>Aktualisieren:</strong> Ein Klick — Lagerbestand wird aktualisiert.</li>
+    </ul>
 </div>
-{% endif %}
 
 <!-- Aktionen -->
 <div class="flex gap-3 flex-wrap">
-    {% if not has_running %}
     <form method="post" action="/inventur/start">
-        <button type="submit" class="btn btn-primary"><i class="ti ti-clipboard-check"></i> Inventur starten</button>
+        <button type="submit" class="btn btn-primary btn-lg"><i class="ti ti-clipboard-check"></i> Inventur starten</button>
     </form>
-    {% endif %}
     <a href="/" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Zurück zum Dashboard</a>
 </div>
 {% endblock %}

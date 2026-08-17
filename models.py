@@ -16,10 +16,9 @@ def get_conn():
     return conn
 
 def init_db():
-    """Datenbank initialisieren (Tabellen erstellen + Migration alter Schemata)."""
+    """Datenbank initialisieren (Tabellen erstellen, alte Inventur-Tabellen löschen)."""
     conn = get_conn()
     try:
-        # Neue Tabellen erstellen
         conn.executescript("""
             CREATE TABLE IF NOT EXISTS artikel (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -31,68 +30,13 @@ def init_db():
                 preis REAL NOT NULL DEFAULT 0.0,
                 notiz TEXT NOT NULL DEFAULT ''
             );
-
-            -- Neu-Schema für inventur (ohne Artikel-Spalten mehr)
-            CREATE TABLE IF NOT EXISTS inventur (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                datum TEXT NOT NULL,
-                status TEXT NOT NULL DEFAULT 'aktiv'
-            );
-
-            -- Neue Scan-Tabelle
-            CREATE TABLE IF NOT EXISTS inventur_scan (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                inventur_id INTEGER NOT NULL,
-                artikel_id INTEGER NOT NULL,
-                notiz TEXT NOT NULL DEFAULT '',
-                scanned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (inventur_id) REFERENCES inventur(id),
-                FOREIGN KEY (artikel_id) REFERENCES artikel(id)
-            );
-
-            -- Einfache Scan-Log-Tabelle (nur Text-Werte, keine Artikel-FK mehr)
-            CREATE TABLE IF NOT EXISTS inventur_scan_log (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                inventur_id INTEGER NOT NULL,
-                wert TEXT NOT NULL,
-                erfasst_am TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (inventur_id) REFERENCES inventur(id)
-            );
         """)
-        
-        # Migration: Altes inventur-Schema mit (artikel_id, soll, ist, differenz) 
-        # prüfen und neu erstellen falls nötig
-        try:
-            col_check = conn.execute(
-                "PRAGMA table_info(inventur)"
-            ).fetchall()
-            col_names = [c[1] for c in col_check]
-            
-            if 'artikel_id' in col_names or 'soll' in col_names:
-                # Altes Schema vorhanden → umbenennen, neu anlegen, alte Daten verwerfen
-                # (alte Inventur-Einträge können nicht direkt migriert werden)
-                conn.execute("ALTER TABLE inventur RENAME TO _inventur_old")
-                conn.execute("DROP TABLE IF EXISTS inventur_scan")
-                conn.executescript("""
-                    CREATE TABLE IF NOT EXISTS inventur (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        datum TEXT NOT NULL,
-                        status TEXT NOT NULL DEFAULT 'aktiv'
-                    );
-                    CREATE TABLE IF NOT EXISTS inventur_scan (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        inventur_id INTEGER NOT NULL,
-                        artikel_id INTEGER NOT NULL,
-                        notiz TEXT NOT NULL DEFAULT '',
-                        scanned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                        FOREIGN KEY (inventur_id) REFERENCES inventur(id),
-                        FOREIGN KEY (artikel_id) REFERENCES artikel(id)
-                    );
-                """)
-                print("[init_db] Alte Inventur-Tabelle migriert")
-        except Exception as e:
-            print(f"[init_db] Schema-Check: {e}")
-        
+        # Alte Inventur-Tabellen loeschen (nicht mehr noetig)
+        for tbl in ['inventur', 'inventur_scan', 'inventur_scan_log']:
+            try:
+                conn.execute(f"DROP TABLE IF EXISTS {tbl}")
+            except Exception:
+                pass
         conn.commit()
     finally:
         conn.close()
