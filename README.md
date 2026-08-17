@@ -1,8 +1,12 @@
 # LagerBuddy 🏪
 
+[🇬🇧 English version →](README.en.md)
+
 Einfache Lagerverwaltung mit Barcode-Scanner, QR-Codes und Inventur.
 
-## Features
+---
+
+## 📋 Features
 
 - **Artikel-CRUD** mit Bestandsführung
 - **QR-Code + Barcode** für jeden Artikel
@@ -12,7 +16,9 @@ Einfache Lagerverwaltung mit Barcode-Scanner, QR-Codes und Inventur.
 - **DE/EN** Sprachumschaltung
 - **Dark/Light Mode**
 
-## Schnellstart
+---
+
+## 🚀 Schnellstart
 
 ```bash
 # 1. Config erstellen
@@ -26,7 +32,9 @@ docker compose up -d --build
 http://localhost:9100
 ```
 
-## Umgebungsvariablen
+---
+
+## ⚙️ Umgebungsvariablen
 
 | Variable | Pflicht | Default | Beschreibung |
 |---|---|---|---|
@@ -34,9 +42,26 @@ http://localhost:9100
 | `SITE_URL` | — | `http://localhost:8000` | Öffentliche URL (für QR-Codes) |
 | `DATA_DIR` | — | `/app/data` | Pfad zur SQLite-Datenbank |
 
-## Technik
+---
 
-- **Backend:** Python / FastAPI + SQLite
-- **Frontend:** Jinja2 + Tailwind CSS (CDN) + Tabler Icons
-- **QR/Barcode:** qrcode[pil] + python-barcode
-- **Deploy:** Docker / Docker Compose
+## 🧱 Technik
+
+| Komponente | Technologie |
+|---|---|
+| **Backend** | Python / FastAPI + SQLite |
+| **Frontend** | Jinja2 + Tailwind CSS (CDN) + Tabler Icons |
+| **QR/Barcode** | qrcode[pil] + python-barcode |
+| **Deploy** | Docker / Docker Compose |
+
+---
+
+## 🔒 Lizenz
+
+Privatnutzung kostenlos — kommerzielle Nutzung nur mit Lizenz.
+Siehe [LICENSE.md](LICENSE.md)
+
+---
+
+## 📬 Kontakt
+
+Peer Jacqui / 4MailDNS — kontakt@4maildns.email
