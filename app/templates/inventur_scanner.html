@@ -28,4 +28,34 @@
         <a href="/inventur" class="btn btn-outline"><i class="ti ti-x"></i> Abbrechen</a>
     </div>
 </form>
+
+<script>
+(function() {
+    var textarea = document.getElementById('sku-textarea');
+    if (!textarea) return;
+
+    // Beim Einfuegen: Codes in Zeilen zerlegen (Trenner UND aneinandergehaengte EAN-13/8)
+    textarea.addEventListener('paste', function(e) {
+        e.preventDefault();
+        var clip = (e.clipboardData || window.clipboardData).getData('text') || '';
+        var lines = clip.split(/[\r\n,;|\t ]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+
+        // Aneinandergehaengte Ziffern: 13er- oder 8er-Bloecke
+        if (lines.length === 1 && /^\d+$/.test(lines[0])) {
+            var s = lines[0];
+            if (s.length % 13 === 0 && s.length >= 26) {
+                lines = [];
+                for (var i = 0; i < s.length; i += 13) lines.push(s.substr(i, 13));
+            } else if (s.length % 8 === 0 && s.length >= 16) {
+                lines = [];
+                for (var j = 0; j < s.length; j += 8) lines.push(s.substr(j, 8));
+            }
+        }
+
+        var alt = textarea.value.trim();
+        textarea.value = (alt ? alt + '\n' : '') + lines.join('\n');
+        textarea.scrollTop = textarea.scrollHeight;
+    });
+})();
+</script>
 {% endblock %}
