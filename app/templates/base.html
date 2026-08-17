@@ -51,8 +51,8 @@
     </footer>
 
     <!-- Globale Suche — PALETTE (Cmd+K): Modal mittig, Live-Ergebnisse für Artikel -->
-    <div id="such-palette" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Globale Suche">
-        <div id="such-backdrop" class="absolute inset-0 bg-black/50"></div>
+    <div id="such-palette" class="fixed inset-0 z-50 opacity-0 pointer-events-none scale-95 transition-all duration-200 ease-out" role="dialog" aria-modal="true" aria-label="Globale Suche">
+        <div id="such-backdrop" class="absolute inset-0 bg-black/50 transition-opacity duration-200"></div>
         <div class="relative mx-auto mt-24 max-w-xl px-4">
             <div class="card shadow-2xl overflow-hidden !border-0">
                 <div class="relative flex items-center border-b border-solid border-border">
@@ -120,7 +120,8 @@
         function offen() { return !palette.classList.contains('hidden'); }
 
         function oeffnePalette() {
-            palette.classList.remove('hidden');
+            palette.classList.remove('opacity-0', 'pointer-events-none', 'scale-95');
+            palette.classList.add('opacity-100', 'pointer-events-auto', 'scale-100');
             eingabe.value = '';
             ergebnisse.innerHTML = '';
             hinweis.textContent = 'Tippe, um zu suchen…';
@@ -130,7 +131,8 @@
         }
 
         function schliessePalette() {
-            palette.classList.add('hidden');
+            palette.classList.remove('opacity-100', 'pointer-events-auto', 'scale-100');
+            palette.classList.add('opacity-0', 'pointer-events-none', 'scale-95');
             if (controller) { controller.abort(); controller = null; }
             clearTimeout(timer);
         }
