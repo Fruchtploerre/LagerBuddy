@@ -1,7 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="flex justify-center">
-    <div class="card max-w-sm w-full print:shadow-none print:border-0" style="@media print { box-shadow: none; border: none; }">
+    <div class="card max-w-sm w-full print:shadow-none print:border-0">
+        <style>
+            .etikett-vorschau { width: 100%; min-height: 60mm; }
+            @media print { .etikett-vorschau { width: 100mm; margin: 0; } }
+        </style>
         <!-- Aktionen -->
         <div class="flex justify-center gap-3 mb-6 no-print">
             <button onclick="window.print()" class="btn btn-primary"><i class="ti ti-printer"></i> Drucken</button>
@@ -9,7 +13,7 @@
         </div>
 
         <!-- Etikett-Vorschau -->
-        <div class="border-2 border-gray-900 dark:border-gray-300 rounded-lg p-6 print:p-4 print:border print:rounded-none" style="width:100mm;margin:0 auto;min-height:60mm;">
+        <div class="border-2 border-gray-900 dark:border-gray-300 rounded-lg p-6 print:border print:rounded-none etikett-vorschau">
             <div class="flex gap-4 items-start mb-4">
                 <img src="/artikel/{{ article.id }}/qr" alt="QR" width="80" height="80" class="shrink-0" style="display:block;">
                 <div class="min-w-0">
