@@ -14,12 +14,21 @@ from starlette.middleware.sessions import SessionMiddleware
 import secrets
 
 def parse_skus(text: str) -> list[str]:
-    """SKU-Text parsen: alle Trennzeichen (Zeilenumbruch, Komma, Tab, Semikolon, Pipe) ersetzen, trimmen, leere ignorieren."""
+    """SKU-Text parsen: Trennzeichen (Zeilenumbruch, Komma, Tab, Semikolon, Pipe, Leerzeichen) ersetzen,
+    dann evtl. aneinandergehaengte EAN-Codes (13er- oder 8er-Bloecke) splitten. Leere ignorieren."""
     if not text:
         return []
     import re
-    cleaned = re.sub(r'[\r\n,;|\t]+', '\n', text)
-    return [s.strip() for s in cleaned.split('\n') if s.strip()]
+    cleaned = re.sub(r'[\r\n,;|\t ]+', '\n', text)
+    parts = [s.strip() for s in cleaned.split('\n') if s.strip()]
+    # Aneinandergehaengte Codes: nur Ziffern + keine Trenner + Laenge ist Vielfaches von 13 oder 8
+    if len(parts) == 1 and parts[0].isdigit():
+        s = parts[0]
+        if len(s) % 13 == 0 and len(s) >= 26:
+            return [s[i:i+13] for i in range(0, len(s), 13)]
+        if len(s) % 8 == 0 and len(s) >= 16:
+            return [s[i:i+8] for i in range(0, len(s), 8)]
+    return parts
 
 from models import init_db, db_session
 
