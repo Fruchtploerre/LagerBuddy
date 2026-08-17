@@ -18,36 +18,61 @@
                 <label class="label">SKU eingeben</label>
                 <input type="text" id="barcode-input" name="sku" class="input" placeholder="SKU nach Eingabe...">
             </div>
+            <div>
+                <label class="label" for="notiz">Notiz (optional)</label>
+                <textarea id="notiz" name="notiz" class="input" rows="2" placeholder="Bemerkung zu diesem Scan..."></textarea>
+            </div>
             <button type="submit" class="btn btn-primary w-full"><i class="ti ti-check"></i> Bestätigen</button>
         </div>
     </form>
 </div>
 
-<!-- Erfasste Artikel -->
-<div class="card">
-    <h2 class="text-lg font-semibold mb-3">Erfassung ({{ scanned_count }} / {{ total_count }})</h2>
+<!-- Erfasste Artikel mit Scan-Anzahl und Notizen -->
+<div class="card mb-6">
+    <h2 class="text-lg font-semibold mb-3">Scan-Protokoll ({{ scan_counts|length }} / {{ total_count }})</h2>
+    {% if scan_counts %}
     <table class="table">
-        <thead><tr><th>Name</th><th>SKU</th><th>Soll</th><th>Ist</th><th>Aktion</th></tr></thead>
+        <thead><tr><th>Name</th><th>SKU</th><th>Scans</th><th>Notizen</th></tr></thead>
+        <tbody>
+        {% for s in scan_counts %}
+        <tr>
+            <td>{{ s.name }}</td>
+            <td class="font-mono text-sm">{{ s.sku }}</td>
+            <td><strong>{{ s.anzahl }}</strong></td>
+            <td class="text-sm text-gray-500 dark:text-gray-400">{{ s.notizen or '—' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state"><i class="ti ti-scan-off text-4xl block mb-2"></i>Noch keine Artikel gescannt.</p>
+    {% endif %}
+</div>
+
+<!-- Alle Artikel zur Übersicht -->
+<div class="card mb-6">
+    <h2 class="text-lg font-semibold mb-3">Alle Artikel ({{ total_count }})</h2>
+    <table class="table">
+        <thead><tr><th>Name</th><th>SKU</th><th>Status</th><th>Aktion</th></tr></thead>
         <tbody>
         {% for a in articles %}
-        <tr id="row-{{ a.id }}">
+        <tr>
             <td>{{ a.name }}</td>
             <td class="font-mono text-sm">{{ a.sku }}</td>
-            <td>{{ soll[a.id|string] }}</td>
             <td>
-                {% if a.id|string in ist %}
-                    <strong id="ist-{{ a.id }}">{{ ist[a.id|string] }}</strong>
-                {% else %}
+                {% set ist_bezirk = False %}
+                {% for s in scan_counts %}
+                    {% if s.artikel_id == a.id %}
+                        <span class="badge badge-ok">{{ s.anzahl }}× gescannt</span>
+                        {% set ist_bezirk = True %}
+                    {% endif %}
+                {% endfor %}
+                {% if not ist_bezirk %}
                     —
                 {% endif %}
             </td>
             <td class="whitespace-nowrap">
-                {% if a.id|string not in ist %}
-                    <button type="button" onclick="scanArticle('{{ a.id }}', '{{ a.sku }}')" class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Scannen</button>
-                {% else %}
-                    <button type="button" onclick="changeMenge('{{ a.id }}', 1)" class="btn btn-outline btn-sm" title="+1"><i class="ti ti-plus"></i></button>
-                    <button type="button" onclick="changeMenge('{{ a.id }}', -1)" class="btn btn-outline btn-sm" title="-1"><i class="ti ti-minus"></i></button>
-                {% endif %}
+                <button type="button" onclick="scanArticle('{{ a.id }}', '{{ a.sku }}')" class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Scannen</button>
             </td>
         </tr>
         {% endfor %}
@@ -116,33 +141,21 @@
     }
     
     window.scanArticle = function(id, sku) {
-        var body = new URLSearchParams();
-        body.append('action', 'set');
-        body.append('artikel_id', String(id));
-        
-        fetch('/inventur/scanner', { method: 'POST', body: body })
-            .then(function(r) { return r.text(); })
-            .then(function() { location.reload(); })
-            .catch(console.error);
-    };
-    
-    window.changeMenge = function(id, delta) {
-        var span = document.getElementById('ist-' + id);
-        if (!span) return;
-        var val = parseInt(span.textContent) || 0;
-        var newVal = Math.max(0, val + delta);
-        
-        var body = new URLSearchParams();
-        body.append('action', 'adjust');
-        body.append('artikel_id', String(id));
-        body.append('amount', String(newVal));
-        
-        fetch('/inventur/scanner', { method: 'POST', body: body })
-            .then(function(r) { return r.text(); })
-            .then(function(html) {
-                span.textContent = newVal;
-            })
-            .catch(console.error);
+        // Formular ausfüllen und absenden
+        var form = document.getElementById('scan-form');
+        var hiddenId = document.getElementById('hidden-artikel-id');
+        if (!hiddenId) {
+            // Hidden-Feld erstellen falls nicht vorhanden
+            hiddenId = document.createElement('input');
+            hiddenId.type = 'hidden';
+            hiddenId.id = 'hidden-artikel-id';
+            hiddenId.name = 'artikel_id';
+            form.appendChild(hiddenId);
+        }
+        hiddenId.value = String(id);
+        // Fokus auf Notiz-Feld, damit man schnell tippen kann
+        var notiz = document.getElementById('notiz');
+        if (notiz) notiz.focus();
     };
     
     window.handleManual = function(e) {
@@ -152,6 +165,7 @@
         if (val) {
             processBarcode(val);
             input.value = '';
+            document.getElementById('notiz').value = '';
         }
         return false;
     };

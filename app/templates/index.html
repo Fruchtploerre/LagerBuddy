@@ -101,4 +101,17 @@
     <p class="empty-state"><i class="ti ti-package-off text-4xl block mb-2"></i>Noch keine Artikel vorhanden.<br><a href="/artikel/neu" class="btn btn-primary mt-2">Ersten Artikel anlegen</a></p>
     {% endif %}
 </div>
+<script>
+// Split-Button: Klick außerhalb schließt Dropdowns
+document.addEventListener('click', function(e) {
+    var target = e.target;
+    var insideSplitBtn = target.closest('.split-btn');
+    if (!insideSplitBtn) {
+        var buttons = document.querySelectorAll('.split-btn');
+        for (var i = 0; i < buttons.length; i++) {
+            buttons[i].classList.remove('active');
+        }
+    }
+});
+</script>
 {% endblock %}

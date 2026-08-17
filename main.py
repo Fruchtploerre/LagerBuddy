@@ -255,17 +255,15 @@ async def inventur_uebersicht(request: Request):
 
 @app.post("/inventur/start")
 async def inventur_start(request: Request):
-    """Inventur starten: Aktuelle Bestände als Soll merken + Scanner öffnen."""
+    """Inventur starten: Neue Inventur-Zeile erstellen + Scanner öffnen."""
     request.session["inventur_active"] = True
-    request.session["inventur_soll"] = {}  # {artikel_id: soll_menge}
-    request.session["inventur_ist"] = {}   # {artikel_id: ist_menge}
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     with db_session() as conn:
-        rows = conn.execute(
-            "SELECT id, name, sku, menge FROM artikel ORDER BY name"
-        ).fetchall()
-    for r in rows:
-        d = dict(r)
-        request.session["inventur_soll"][str(d["id"])] = d["menge"]
+        cur = conn.execute(
+            "INSERT INTO inventur (datum, status) VALUES (?, 'aktiv')",
+            (now,)
+        )
+        request.session["inventur_id"] = cur.lastrowid
     return RedirectResponse("/inventur/scanner", status_code=303)
 
 @app.post("/inventur/scanner", response_class=HTMLResponse)
@@ -273,102 +271,158 @@ async def inventur_start(request: Request):
 async def inventur_scanner(request: Request,
                            action: str = Form(None),
                            artikel_id: int = Form(None),
-                           amount: int = Form(None)):
+                           amount: int = Form(None),
+                           notiz: str = Form("")):
     """Barcode-Scanner: POST setzt/ändert Ist-Menge; GET zeigt Scanner-Seite."""
     if not request.session.get("inventur_active"):
         return RedirectResponse("/inventur", status_code=303)
     
-    # Artikel-ID wird als Text übergeben → umwandeln
-    if artikel_id is not None:
-        try:
-            artikel_id = int(artikel_id)
-        except (ValueError, TypeError):
-            artikel_id = None
+    if action == "scan":
+        # Neuer Scan: INSERT in inventur_scan
+        if artikel_id is not None and notiz is not None:
+            try:
+                artikel_id = int(artikel_id)
+                notiz_str = str(notiz) if notiz else ""
+            except (ValueError, TypeError):
+                pass
+            else:
+                inv_id = request.session.get("inventur_id")
+                if inv_id:
+                    with db_session() as conn:
+                        conn.execute(
+                            "INSERT INTO inventur_scan (inventur_id, artikel_id, notiz) VALUES (?, ?, ?)",
+                            (inv_id, artikel_id, notiz_str)
+                        )
+        return RedirectResponse("/inventur/scanner", status_code=303)
     
-    if action == "set" or action == "adjust":
-        ist = request.session.get("inventur_ist", {})
-        if action == "set" and artikel_id:
-            # Erstes Erfassen: Aktuelle Menge als Ist setzen
-            with db_session() as conn:
-                row = conn.execute("SELECT menge FROM artikel WHERE id=?", (artikel_id,)).fetchone()
-            if row:
-                ist[str(artikel_id)] = row["menge"]
-        elif action == "adjust" and artikel_id and amount is not None:
-            key = str(artikel_id)
-            current = ist.get(key, 0)
-            ist[key] = max(0, amount)
-        request.session["inventur_ist"] = ist
-    
-    soll = request.session.get("inventur_soll", {})
-    ist = request.session.get("inventur_ist", {})
-    
+    # Artikelliste holen
     with db_session() as conn:
         rows = conn.execute(
             "SELECT id, name, sku, menge FROM artikel ORDER BY name"
         ).fetchall()
     articles = [dict(r) for r in rows]
     
-    scanned_count = len(ist)
+    # Gescannte Artikel zählen
+    inv_id = request.session.get("inventur_id")
+    scan_counts = []
+    if inv_id:
+        with db_session() as conn:
+            srows = conn.execute(
+                """SELECT artikel_id, COUNT(*) as anzahl, GROUP_CONCAT(notiz, ' | ') as notizen 
+                   FROM inventur_scan WHERE inventur_id=? GROUP BY artikel_id""",
+                (inv_id,)
+            ).fetchall()
+            for s in srows:
+                d = dict(s)
+                # Name suchen
+                art_name = ""
+                for a in articles:
+                    if a["id"] == d["artikel_id"]:
+                        art_name = a["name"]
+                        break
+                scan_counts.append({
+                    "artikel_id": d["artikel_id"],
+                    "name": art_name,
+                    "sku": "",  # wird weiter unten eingesetzt
+                    "anzahl": d["anzahl"],
+                    "notizen": d["notizen"] or "",
+                })
+            # SKU ergänzen
+            for sc in scan_counts:
+                for a in articles:
+                    if a["id"] == sc["artikel_id"]:
+                        sc["sku"] = a["sku"]
+                        break
+    
+    scanned_count = len(scan_counts)
     total_count = len(articles)
     
     return templates.TemplateResponse("inventur_scanner.html", {
         "request": request,
         "articles": articles,
-        "soll": soll,
-        "ist": ist,
+        "scan_counts": scan_counts,
         "scanned_count": scanned_count,
         "total_count": total_count,
     })
 
 @app.get("/inventur/abschluss", response_class=HTMLResponse)
 async def inventur_abschluss(request: Request):
-    """Differenz berechnen, speichern, Bestand aktualisieren."""
+    """Differenz berechnen aus inventur_scan, Bestand aktualisieren."""
     if not request.session.get("inventur_active"):
         return RedirectResponse("/inventur", status_code=303)
     
-    soll = request.session.get("inventur_soll", {})
-    ist = request.session.get("inventur_ist", {})
+    inv_id = request.session.get("inventur_id")
     
     results = []
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     
     with db_session() as conn:
-        for art_id_str, soll_menge in soll.items():
-            art_id = int(art_id_str)
-            ist_menge = ist.get(art_id_str, soll_menge)
-            differenz = ist_menge - soll_menge
+        # SELECT artikel_id, COUNT(*) as anzahl, GROUP_CONCAT(notiz, ' | ') as notizen
+        # FROM inventur_scan WHERE inventur_id=? GROUP BY artikel_id
+        srows = conn.execute(
+            """SELECT i.id as inventur_id, i.status,
+                      a.id as artikel_id, a.name, a.sku, a.menge as soll_menge,
+                      COUNT(sc.id) as scan_anzahl,
+                      GROUP_CONCAT(sc.notiz, ' | ') as notizen
+               FROM inventur i
+               LEFT JOIN inventur_scan sc ON sc.inventur_id = i.id
+               JOIN artikel a ON a.id = sc.artikel_id
+               WHERE i.id = ?
+               GROUP BY sc.artikel_id""",
+            (inv_id,)
+        ).fetchall()
+        
+        # Alle Artikel durchgehen (auch welche ohne Scans)
+        alle_rows = conn.execute(
+            "SELECT id, name, sku, menge FROM artikel ORDER BY name"
+        ).fetchall()
+        
+        # Map für schnelle Lookup
+        scan_map = {}
+        for r in srows:
+            d = dict(r)
+            aid = d["artikel_id"]
+            scan_map[aid] = {
+                "scan_anzahl": d["scan_anzahl"],
+                "notizen": d["notizen"] or "",
+            }
+        
+        positive = []
+        negative = []
+        
+        for ar in alle_rows:
+            ad = dict(ar)
+            aid = ad["id"]
+            soll = ad["menge"]
+            info = scan_map.get(aid, {})
+            ist = info.get("scan_anzahl", 0)
+            notizen = info.get("notizen", "")
+            diff = ist - soll
             
-            # Inventur-Eintrag speichern
-            conn.execute(
-                "INSERT INTO inventur (datum, artikel_id, soll, ist, differenz) VALUES (?, ?, ?, ?, ?)",
-                (now, art_id, soll_menge, ist_menge, differenz)
-            )
+            results.append({
+                "name": ad["name"],
+                "sku": ad["sku"],
+                "soll": soll,
+                "ist": ist,
+                "differenz": diff,
+                "notizen": notizen,
+            })
             
-            # Bestand auf Ist aktualisieren
-            conn.execute(
-                "UPDATE artikel SET menge = ? WHERE id = ?",
-                (ist_menge, art_id)
-            )
+            if diff != 0:
+                if diff > 0:
+                    positive.append(results[-1])
+                else:
+                    negative.append(results[-1])
             
             # Artikel-Name laden
-            row = conn.execute("SELECT name, sku FROM artikel WHERE id=?", (art_id,)).fetchone()
-            results.append({
-                "name": row["name"] if row else f"ID {art_id}",
-                "sku": row["sku"] if row else "",
-                "soll": soll_menge,
-                "ist": ist_menge,
-                "differenz": differenz,
-            })
+            row = conn.execute("SELECT name, sku FROM artikel WHERE id=?", (aid,)).fetchone()
         
         conn.commit()
     
     # Inventur-Session beenden
+    with db_session() as conn:
+        conn.execute("UPDATE inventur SET status='abgeschlossen' WHERE id=?", (inv_id,))
     request.session["inventur_active"] = False
-    request.session.pop("inventur_soll", None)
-    request.session.pop("inventur_ist", None)
-    
-    positive = [r for r in results if r["differenz"] > 0]
-    negative = [r for r in results if r["differenz"] < 0]
+    request.session.pop("inventur_id", None)
     
     return templates.TemplateResponse("inventur_abschluss.html", {
         "request": request,
@@ -376,5 +430,5 @@ async def inventur_abschluss(request: Request):
         "positive": positive,
         "negative": negative,
         "count_differences": len(positive) + len(negative),
-        "datum": now,
+        "datum": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     })

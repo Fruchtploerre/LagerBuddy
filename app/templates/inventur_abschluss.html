@@ -57,11 +57,11 @@
 </div>
 {% endif %}
 
-<!-- Vollständige Tabelle -->
+<!-- Vollständige Tabelle mit Notizen -->
 <div class="card mb-6">
     <h2 class="text-lg font-semibold mb-3">Alle Artikel ({{ results|length }})</h2>
     <table class="table">
-        <thead><tr><th>Name</th><th>SKU</th><th>Soll</th><th>Ist</th><th>Differenz</th></tr></thead>
+        <thead><tr><th>Name</th><th>SKU</th><th>Soll</th><th>Ist</th><th>Differenz</th><th>Notizen</th></tr></thead>
         <tbody>
         {% for r in results %}
         <tr>
@@ -78,6 +78,7 @@
                     <span class="badge badge-warning">{{ r.differenz }}</span>
                 {% endif %}
             </td>
+            <td class="text-sm text-gray-500 dark:text-gray-400">{{ r.notizen or '—' }}</td>
         </tr>
         {% endfor %}
         </tbody>

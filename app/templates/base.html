@@ -22,17 +22,16 @@
                     <a href="/inventur" class="nav-link flex items-center gap-1"><i class="ti ti-clipboard-check"></i> Inventur</a>
                 </div>
             </div>
-            <div class="relative flex items-center gap-2">
-                <!-- Suchfeld -->
-                <div id="search-container" class="relative">
-                    <input type="text" id="search-input" class="input input-sm w-52" placeholder="Suchen…" autocomplete="off">
-                    <div id="search-dropdown" class="hidden absolute right-0 top-full mt-1 w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50 max-h-80 overflow-y-auto">
-                        <div id="search-results" class="py-1"></div>
-                    </div>
-                </div>
+            <div class="flex items-center gap-2">
+                <!-- Suche öffnen -->
+                <button id="suche-oeffnen" type="button" class="btn btn-outline btn-sm flex items-center gap-1.5">
+                    <i class="ti ti-search"></i>
+                    <span class="hidden sm:inline">Suchen…</span>
+                    <kbd class="text-[10px] bg-gray-200 border border-gray-300 rounded px-1 py-0 text-gray-500 dark:bg-gray-600 dark:border-gray-500 dark:text-gray-300 hidden md:inline-block">⌘K</kbd>
+                </button>
                 <!-- Theme-Toggle -->
                 <button id="theme-toggle" type="button" class="btn btn-outline btn-sm">
-                    <span id="theme-icon">&#9790;</span> <span id="theme-text">Dark</span>
+                    <span id="theme-icon">🌙</span> <span id="theme-text">Dark</span>
                 </button>
             </div>
         </div>
@@ -46,9 +45,29 @@
     <!-- Footer -->
     <footer class="border-t border-gray-200 dark:border-gray-700 mt-8">
         <div class="max-w-6xl mx-auto px-4 py-4 text-center text-sm text-gray-400">
-            Lager-App v1.1
+            Lager-App v1.2
         </div>
     </footer>
+
+    <!-- Globale Suche — PALETTE (Cmd+K): Modal mittig, Live-Ergebnisse für Artikel -->
+    <div id="such-palette" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Globale Suche">
+        <div id="such-backdrop" class="absolute inset-0 bg-gray-900/50 dark:bg-gray-950/70"></div>
+        <div class="relative mx-auto mt-24 max-w-xl px-4">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div class="relative flex items-center border-b border-gray-200 dark:border-gray-700">
+                    <svg class="w-5 h-5 absolute left-4 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input id="such-eingabe" type="text" autocomplete="off" spellcheck="false"
+                           class="w-full pl-12 pr-16 py-4 text-base bg-transparent outline-none placeholder-gray-400 dark:placeholder-gray-500 text-gray-900 dark:text-gray-100"
+                           placeholder="Suchen… (Cmd+K)">
+                    <kbd class="absolute right-4 text-[10px] bg-gray-100 border border-gray-200 rounded px-1.5 py-0.5 text-gray-400 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400">Esc</kbd>
+                </div>
+                <div id="such-ergebnisse" class="max-h-[24rem] overflow-y-auto p-2"></div>
+                <div id="such-hinweis" class="px-4 py-3 text-xs text-gray-400 dark:text-gray-500 border-t border-gray-100 dark:border-gray-700">
+                    ↑↓ navigieren · Enter öffnen · Esc schließen
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Dark Mode Script AM ENDE von body -->
     <script>
@@ -64,7 +83,7 @@
             var isDark = document.documentElement.classList.contains('dark');
             var icon = document.getElementById('theme-icon');
             var text = document.getElementById('theme-text');
-            if (icon) icon.textContent = isDark ? '&#9728;' : '&#9790;';
+            if (icon) icon.innerHTML = isDark ? '☀️' : '🌙';
             if (text) text.textContent = isDark ? 'Light' : 'Dark';
         }
 
@@ -77,48 +96,158 @@
     });
     </script>
 
-    <!-- Suchfeld JS -->
+    <!-- CMD+K-Suchpalette für Artikel -->
     <script>
     (function() {
-        var input = document.getElementById('search-input');
-        var dropdown = document.getElementById('search-dropdown');
-        var results = document.getElementById('search-results');
+        var palette = document.getElementById('such-palette');
+        if (!palette) return;
+        var eingabe = document.getElementById('such-eingabe');
+        var ergebnisse = document.getElementById('such-ergebnisse');
+        var hinweis = document.getElementById('such-hinweis');
+        var oeffnenBtn = document.getElementById('suche-oeffnen');
         var timer = null;
+        var controller = null;
+        var treffer = [];
+        var aktivIndex = -1;
 
-        if (!input || !dropdown || !results) return;
-
-        input.addEventListener('input', function() {
-            clearTimeout(timer);
-            var q = input.value.trim();
-            if (!q) { dropdown.classList.add('hidden'); return; }
-            timer = setTimeout(function() {
-                fetch('/api/suche?q=' + encodeURIComponent(q))
-                    .then(function(r) { return r.json(); })
-                    .then(function(items) {
-                        renderResults(items);
-                    });
-            }, 200);
-        });
-
-        function renderResults(items) {
-            if (!items.length) { dropdown.classList.add('hidden'); return; }
-            var html = '';
-            items.forEach(function(it) {
-                html += '<a href="/artikel/' + it.id + '" class="block px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">' +
-                    '<div class="font-medium">' + it.name + '</div>' +
-                    '<div class="text-xs text-gray-500 dark:text-gray-400">SKU: ' + it.sku + ' &middot; Menge: ' + it.menge + '</div>' +
-                    '</a>';
-            });
-            results.innerHTML = html;
-            dropdown.classList.remove('hidden');
+        function esc(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        // Klick au&ouml;erhalb schlie&szlig;t Dropdown
-        document.addEventListener('click', function(e) {
-            if (!document.getElementById('search-container').contains(e.target)) {
-                dropdown.classList.add('hidden');
+        function offen() { return !palette.classList.contains('hidden'); }
+
+        function oeffnePalette() {
+            palette.classList.remove('hidden');
+            eingabe.value = '';
+            ergebnisse.innerHTML = '';
+            hinweis.textContent = 'Tippe, um zu suchen…';
+            aktivIndex = -1;
+            treffer = [];
+            eingabe.focus();
+        }
+
+        function schliessePalette() {
+            palette.classList.add('hidden');
+            if (controller) { controller.abort(); controller = null; }
+            clearTimeout(timer);
+        }
+
+        function rendere(daten) {
+            ergebnisse.innerHTML = '';
+            treffer = [];
+            aktivIndex = -1;
+            var liste = daten;
+            if (!liste || !liste.length) {
+                var q = eingabe.value.trim();
+                hinweis.textContent = 'Keine Treffer für „' + esc(q) + '"';
+                return;
+            }
+            hinweis.textContent = '↑↓ navigieren · Enter öffnen · Esc schließen';
+            for (var i = 0; i < liste.length; i++) {
+                var item = liste[i];
+                var a = document.createElement('a');
+                a.href = '/artikel/' + item.id;
+                a.className = 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition cursor-pointer';
+                a.setAttribute('data-such-index', String(i));
+                a.innerHTML =
+                    '<span class="w-8 h-8 shrink-0 flex items-center justify-center text-lg bg-gray-100 dark:bg-gray-700 rounded-lg"><i class="ti ti-package"></i></span>' +
+                    '<span class="flex-1 min-w-0">' +
+                        '<span class="block text-sm font-medium text-gray-900 dark:text-gray-100 truncate">' + esc(item.name) + '</span>' +
+                        '<span class="block text-xs text-gray-500 dark:text-gray-400 truncate">SKU: ' + esc(item.sku) + ' · Menge: ' + esc(String(item.menge)) + '</span>' +
+                    '</span>';
+                (function(el) {
+                    el.addEventListener('mouseenter', function() { setzeAktiv(parseInt(el.getAttribute('data-such-index'), 10)); });
+                })(a);
+                ergebnisse.appendChild(a);
+                treffer.push(a);
+            }
+        }
+
+        function setzeAktiv(idx) {
+            if (aktivIndex >= 0 && aktivIndex < treffer.length) {
+                treffer[aktivIndex].classList.remove('bg-gray-100', 'dark:bg-gray-700');
+            }
+            aktivIndex = idx;
+            if (aktivIndex >= 0 && aktivIndex < treffer.length) {
+                var el = treffer[aktivIndex];
+                el.classList.add('bg-gray-100', 'dark:bg-gray-700');
+                if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+            }
+        }
+
+        function oeffneTreffer() {
+            var ziel = null;
+            if (aktivIndex >= 0 && aktivIndex < treffer.length) {
+                ziel = treffer[aktivIndex];
+            } else if (treffer.length) {
+                ziel = treffer[0];
+            }
+            if (ziel && ziel.href && ziel.href !== '#') {
+                window.location.href = ziel.href;
+            }
+        }
+
+        function suche(q) {
+            if (controller) { controller.abort(); }
+            controller = new AbortController();
+            fetch('/api/suche?q=' + encodeURIComponent(q), { signal: controller.signal })
+                .then(function(r) { return r.json(); })
+                .then(rendere)
+                .catch(function(err) {
+                    if (err.name === 'AbortError') return;
+                    ergebnisse.innerHTML = '';
+                    hinweis.textContent = 'Suche fehlgeschlagen.';
+                });
+        }
+
+        eingabe.addEventListener('input', function() {
+            clearTimeout(timer);
+            var q = eingabe.value.trim();
+            if (!q) {
+                ergebnisse.innerHTML = '';
+                hinweis.textContent = 'Tippe, um zu suchen…';
+                treffer = [];
+                aktivIndex = -1;
+                return;
+            }
+            timer = setTimeout(function() { suche(q); }, 250);
+        });
+
+        eingabe.addEventListener('keydown', function(ev) {
+            if (ev.key === 'ArrowDown') {
+                ev.preventDefault();
+                setzeAktiv(aktivIndex + 1 < treffer.length ? aktivIndex + 1 : treffer.length - 1);
+            } else if (ev.key === 'ArrowUp') {
+                ev.preventDefault();
+                setzeAktiv(aktivIndex > 0 ? aktivIndex - 1 : 0);
+            } else if (ev.key === 'Enter') {
+                ev.preventDefault();
+                oeffneTreffer();
+            } else if (ev.key === 'Escape') {
+                ev.preventDefault();
+                schliessePalette();
             }
         });
+
+        document.addEventListener('keydown', function(ev) {
+            if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') {
+                ev.preventDefault();
+                if (offen()) { schliessePalette(); } else { oeffnePalette(); }
+            } else if (ev.key === 'Escape' && offen()) {
+                ev.preventDefault();
+                schliessePalette();
+            }
+        });
+
+        if (oeffnenBtn) {
+            oeffnenBtn.addEventListener('click', function() { oeffnePalette(); });
+        }
+        var backdrop = document.getElementById('such-backdrop');
+        if (backdrop) {
+            backdrop.addEventListener('click', schliessePalette);
+        }
     })();
     </script>
 </body>

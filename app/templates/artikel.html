@@ -40,4 +40,18 @@
     <p class="empty-state">Keine Artikel vorhanden.<br><a href="/artikel/neu" class="btn btn-primary mt-2">Artikel anlegen</a></p>
 </div>
 {% endif %}
+<script>
+// Split-Button: Klick außerhalb schließt Dropdowns
+document.addEventListener('click', function(e) {
+    var target = e.target;
+    // Prüfen ob innerhalb einer split-btn geklickt wurde
+    var insideSplitBtn = target.closest('.split-btn');
+    if (!insideSplitBtn) {
+        var buttons = document.querySelectorAll('.split-btn');
+        for (var i = 0; i < buttons.length; i++) {
+            buttons[i].classList.remove('active');
+        }
+    }
+});
+</script>
 {% endblock %}
