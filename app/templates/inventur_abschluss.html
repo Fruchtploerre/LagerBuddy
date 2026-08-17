@@ -42,10 +42,23 @@
 
 <!-- Aktionen -->
 <div class="flex gap-3 flex-wrap">
-    <form method="post" action="/inventur/finalize" onsubmit="return confirm('Bestaende jetzt aktualisieren?')">
-        <button type="submit" class="btn btn-primary btn-lg"><i class="ti ti-checks"></i> Bestand aktualisieren</button>
-    </form>
+    <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('overlay-bestand').classList.remove('hidden')"><i class="ti ti-checks"></i> Bestand aktualisieren</button>
     <a href="/inventur/scanner" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Weiter scannen</a>
-    <a href="/" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Zurück zum Dashboard</a>
+    <a href="/" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Zur&uuml;ck zum Dashboard</a>
+</div>
+
+<!-- Bestätigungs-Overlay -->
+<div id="overlay-bestand" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.5);">
+    <div class="card max-w-md w-full mx-4 text-center">
+        <div class="text-4xl mb-3"><i class="ti ti-alert-triangle text-amber-500"></i></div>
+        <h3 class="text-lg font-semibold mb-2">Bestand jetzt aktualisieren?</h3>
+        <p class="text-sm text-muted mb-6">Die neuen Best&auml;nde (Scan-Anzahl) werden als aktueller Bestand gespeichert. Vorherige Werte werden &uuml;berschrieben.</p>
+        <div class="flex gap-3 justify-center">
+            <form method="post" action="/inventur/finalize">
+                <button type="submit" class="btn btn-primary"><i class="ti ti-checks"></i> Ja, aktualisieren</button>
+            </form>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('overlay-bestand').classList.add('hidden')"><i class="ti ti-x"></i> Abbrechen</button>
+        </div>
+    </div>
 </div>
 {% endblock %}
