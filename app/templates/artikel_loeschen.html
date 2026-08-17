@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Artikel l&ouml;schen</h1>
+<div class="card max-w-lg border-l-4 border-red-500">
+    <p class="mb-4 text-gray-700 dark:text-gray-300">Möchtest du <strong>"{{ article.name }}"</strong> wirklich unwiderruflich l&ouml;schen?</p>
+    <form method="post" action="/artikel/{{ article.id }}/loeschen" onsubmit="return confirm('Artikel \"{{ article.name }}\" endgültig löschen?')">
+        <div class="flex gap-3">
+            <button type="submit" class="btn btn-danger">Ja, löschen</button>
+            <a href="/artikel/{{ article.id }}" class="btn btn-outline">Abbrechen</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

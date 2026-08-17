@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Dashboard</h1>
+
+<!-- Warnungen -->
+{% if warnings %}
+<div class="card mb-6 border-l-4 border-yellow-500">
+    <h2 class="text-lg font-semibold mb-2 text-yellow-700 dark:text-yellow-300">&#9888; Niederbestand</h2>
+    <table class="table">
+        <thead><tr><th>Name</th><th>SKU</th><th>Menge</th><th>Mindest</th><th>Lagerort</th></tr></thead>
+        <tbody>
+        {% for w in warnings %}
+        <tr>
+            <td><a href="/artikel/{{ w.id }}" class="text-blue-600 dark:text-blue-400 hover:underline">{{ w.name }}</a></td>
+            <td>{{ w.sku }}</td>
+            <td><span class="badge badge-warning">{{ w.menge }}</span></td>
+            <td>{{ w.mindestbestand }}</td>
+            <td>{{ w.lagerort or '&mdash;' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- &Uuml;bersicht -->
+<div class="card">
+    <h2 class="text-lg font-semibold mb-3">Alle Artikel ({{ articles|length }})</h2>
+    {% if articles %}
+    <table class="table">
+        <thead><tr><th>ID</th><th>Name</th><th>SKU</th><th>Menge</th><th>Preis</th><th>Lagerort</th><th>Aktionen</th></tr></thead>
+        <tbody>
+        {% for a in articles %}
+        <tr>
+            <td>{{ a.id }}</td>
+            <td><a href="/artikel/{{ a.id }}" class="text-blue-600 dark:text-blue-400 hover:underline">{{ a.name }}</a></td>
+            <td>{{ a.sku }}</td>
+            <td>{% if a.menge <= a.mindestbestand %}<span class="badge badge-warning">{{ a.menge }}</span>{% else %}<span class="badge badge-ok">{{ a.menge }}</span>{% endif %}</td>
+            <td>{{ "%.2f"|format(a.preis) }} &euro;</td>
+            <td>{{ a.lagerort or '&mdash;' }}</td>
+            <td>
+                <a href="/artikel/{{ a.id }}/edit" class="nav-link">Bearbeiten</a>
+                <a href="/artikel/{{ a.id }}/loeschen" class="text-red-600 dark:text-red-400 hover:underline">L&ouml;schen</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">Noch keine Artikel vorhanden.<br><a href="/artikel/neu" class="btn btn-primary mt-2">Ersten Artikel anlegen</a></p>
+    {% endif %}
+</div>
+{% endblock %}

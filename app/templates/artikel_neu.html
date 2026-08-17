@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Neuen Artikel anlegen</h1>
+<div class="card max-w-2xl">
+    <form method="post" action="/artikel/neu">
+        <div class="space-y-4">
+            <div>
+                <label class="label">Name *</label>
+                <input type="text" name="name" value="{{ name or '' }}" class="input" placeholder="z.B. Schraube M6x20">
+                {% if errors and errors.name %}<span class="text-red-600 text-sm">{{ errors.name }}</span>{% endif %}
+            </div>
+            <div>
+                <label class="label">SKU *</label>
+                <input type="text" name="sku" value="{{ sku or '' }}" class="input" placeholder="z.B. SCH-M6-001">
+                {% if errors and errors.sku %}<span class="text-red-600 text-sm">{{ errors.sku }}</span>{% endif %}
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="label">Menge</label>
+                    <input type="number" name="menge" value="{{ menge or 0 }}" class="input">
+                </div>
+                <div>
+                    <label class="label">Mindestbestand</label>
+                    <input type="number" name="mindestbestand" value="{{ mindestbestand or 0 }}" class="input">
+                </div>
+            </div>
+            <div>
+                <label class="label">Lagerort</label>
+                <input type="text" name="lagerort" value="{{ lagerort or '' }}" class="input" placeholder="z.B. Regal A3">
+            </div>
+            <div>
+                <label class="label">Preis (&euro;)</label>
+                <input type="number" step="0.01" name="preis" value="{{ preis or 0 }}" class="input">
+            </div>
+            <div>
+                <label class="label">Notiz</label>
+                <textarea name="notiz" rows="3" class="input">{{ notiz or '' }}</textarea>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button type="submit" class="btn btn-primary">Speichern</button>
+                <a href="/artikel" class="btn btn-outline">Abbrechen</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+"""SQLite-Datenbank für Lager-App."""
+import sqlite3
+from contextlib import contextmanager
+from pathlib import Path
+import os
+
+DB_PATH = Path(os.environ.get("DATA_DIR", "/app/data")) / "lager.db"
+DB_PATH.mkdir(parents=True, exist_ok=True)
+DB_PATH = DB_PATH / "lager.db"
+
+def get_conn():
+    conn = sqlite3.connect(str(DB_PATH))
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA foreign_keys=ON")
+    return conn
+
+def init_db():
+    """Datenbank initialisieren (Tabellen erstellen)."""
+    conn = get_conn()
+    try:
+        conn.executescript("""
+            CREATE TABLE IF NOT EXISTS artikel (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                sku TEXT UNIQUE NOT NULL,
+                menge INTEGER NOT NULL DEFAULT 0,
+                mindestbestand INTEGER NOT NULL DEFAULT 0,
+                lagerort TEXT NOT NULL DEFAULT '',
+                preis REAL NOT NULL DEFAULT 0.0,
+                notiz TEXT NOT NULL DEFAULT ''
+            );
+        """)
+        conn.commit()
+    finally:
+        conn.close()
+
+@contextmanager
+def db_session():
+    conn = get_conn()
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()

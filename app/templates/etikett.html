@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Etikett - {{ article.name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #111; background: #fff; }
+        .etikett {
+            width: 100mm;
+            min-height: 60mm;
+            border: 2px solid #111;
+            padding: 8mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            margin: 10mm auto;
+        }
+        .kopf { display: flex; gap: 8mm; align-items: flex-start; }
+        .qr-box { flex-shrink: 0; }
+        .infos { flex: 1; }
+        .name { font-size: 16pt; font-weight: bold; margin-bottom: 4mm; line-height: 1.2; }
+        .zeile { font-size: 9pt; margin-bottom: 1mm; display: flex; }
+        .zeile span:first-child { font-weight: 600; width: 30mm; flex-shrink: 0; }
+        .barcode-area { text-align: center; margin-top: 4mm; }
+        .sku-text { font-size: 10pt; font-family: monospace; margin-top: 1mm; }
+        .menge-stark { font-size: 14pt; font-weight: bold; color: #dc2626; }
+
+        @media print {
+            body { margin: 0; }
+            .no-print { display: none; }
+            .etikett { margin: 0; border: 1px solid #000; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="text-align:center;margin:10mm;">
+        <button onclick="window.print()" class="btn btn-primary">&#128424; Drucken</button>
+        <a href="/artikel/{{ article.id }}" class="btn btn-outline">Zurück</a>
+    </div>
+
+    <div class="etikett">
+        <div class="kopf">
+            <div class="qr-box">
+                <img src="/artikel/{{ article.id }}/qr" alt="QR-Code" width="80" height="80" style="display:block;">
+            </div>
+            <div class="infos">
+                <div class="name">{{ article.name }}</div>
+                <div class="zeile"><span>SKU:</span><span>{{ article.sku }}</span></div>
+                <div class="zeile"><span>Lagerort:</span><span>{{ article.lagerort or '—' }}</span></div>
+                <div class="zeile"><span>Preis:</span><span>{{ "%.2f"|format(article.preis) }} €</span></div>
+                {% if article.menge <= article.mindestbestand %}
+                <div class="zeile"><span>Warnung:</span><span class="menge-stark">Niederbestand!</span></div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="barcode-area">
+            <img src="/artikel/{{ article.id }}/barcode" alt="Barcode" width="160" height="60" style="display:block;max-width:100%;">
+            <div class="sku-text">{{ article.sku }}</div>
+        </div>
+    </div>
+</body>
+</html>

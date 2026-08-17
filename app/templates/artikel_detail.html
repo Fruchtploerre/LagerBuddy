@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">{{ article.name }}</h1>
+<div class="card max-w-2xl">
+    <table class="table mb-6">
+        <tr><th style="width:40%">ID</th><td>{{ article.id }}</td></tr>
+        <tr><th>Name</th><td>{{ article.name }}</td></tr>
+        <tr><th>SKU</th><td>{{ article.sku }}</td></tr>
+        <tr><th>Menge</th><td>{% if article.menge <= article.mindestbestand %}<span class="badge badge-warning">{{ article.menge }}</span>{% else %}<span class="badge badge-ok">{{ article.menge }}</span>{% endif %}</td></tr>
+        <tr><th>Mindestbestand</th><td>{{ article.mindestbestand }}</td></tr>
+        <tr><th>Lagerort</th><td>{{ article.lagerort or '&mdash;' }}</td></tr>
+        <tr><th>Preis</th><td>{{ "%.2f"|format(article.preis) }} &euro;</td></tr>
+        <tr><th>Notiz</th><td>{{ article.notiz or '&mdash;' }}</td></tr>
+    </table>
+    <div class="flex gap-3 flex-wrap">
+        <a href="/artikel/{{ article.id }}/edit" class="btn btn-outline">&#9998; Bearbeiten</a>
+        <a href="/artikel/{{ article.id }}/qr" class="btn btn-outline" target="_blank">&#128247; QR-Code</a>
+        <a href="/artikel/{{ article.id }}/etikett" class="btn btn-outline">&#128203; Etikett drucken</a>
+        <a href="/artikel" class="btn btn-outline">&larr; Zur&uuml;ck zur Liste</a>
+    </div>
+</div>
+{% endblock %}
