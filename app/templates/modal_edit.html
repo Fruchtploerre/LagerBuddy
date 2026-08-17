@@ -1,44 +1,44 @@
-<!-- Modal: Artikel bearbeiten -->
+<!-- Modal: {{ "Artikel bearbeiten"|t(lang) }} -->
 <div id="modal-edit" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(0,0,0,0.5);">
     <div class="card max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-semibold">Artikel bearbeiten</h2>
+            <h2 class="text-lg font-semibold">{{ "Artikel bearbeiten"|t(lang) }}</h2>
             <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('modal-edit').classList.add('hidden')"><i class="ti ti-x"></i></button>
         </div>
         <form method="post" class="space-y-4">
             <div>
-                <label class="label">Name</label>
+                <label class="label">{{ "Name"|t(lang) }}</label>
                 <input type="text" name="name" class="input" required>
             </div>
             <div>
-                <label class="label">SKU</label>
+                <label class="label">{{ "SKU"|t(lang) }}</label>
                 <input type="text" name="sku" class="input" required>
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="label">Bestand</label>
+                    <label class="label">{{ "Bestand"|t(lang) }}</label>
                     <input type="number" name="menge" class="input" min="0">
                 </div>
                 <div>
-                    <label class="label">Min. Bestand</label>
+                    <label class="label">{{ "Min. Bestand"|t(lang) }}</label>
                     <input type="number" name="mindestbestand" class="input" min="0">
                 </div>
             </div>
             <div>
-                <label class="label">Lagerort</label>
+                <label class="label">{{ "Lagerort"|t(lang) }}</label>
                 <input type="text" name="lagerort" class="input" placeholder="z.B. Regal A">
             </div>
             <div>
-                <label class="label">Preis (&euro;)</label>
+                <label class="label">{{ "Preis"|t(lang) }} (&euro;)</label>
                 <input type="number" name="preis" class="input" step="0.01">
             </div>
             <div>
-                <label class="label">Notiz</label>
+                <label class="label">{{ "Notiz"|t(lang) }}</label>
                 <textarea name="notiz" class="input" rows="2"></textarea>
             </div>
             <div class="flex gap-3 justify-end">
-                <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-edit').classList.add('hidden')">Abbrechen</button>
-                <button type="submit" class="btn btn-primary"><i class="ti ti-check"></i> Speichern</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-edit').classList.add('hidden')">{{ "Abbrechen"|t(lang) }}</button>
+                <button type="submit" class="btn btn-primary"><i class="ti ti-check"></i> {{ "Speichern"|t(lang) }}</button>
             </div>
         </form>
     </div>

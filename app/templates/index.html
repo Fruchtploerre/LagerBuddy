@@ -3,19 +3,19 @@
 <div class="min-h-[calc(100vh-12rem)] flex items-center justify-center">
     <div class="mx-auto max-w-4xl flex justify-center items-stretch gap-5 flex-wrap mb-8">
     <a href="/artikel" class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6 hover:scale-105 transition-transform cursor-pointer">
-        <p class="text-xs text-muted uppercase tracking-wider">Artikel</p>
+        <p class="text-xs text-muted uppercase tracking-wider">{{ "Artikel"|t(lang) }}</p>
         <p class="text-3xl font-bold">{{ articles|length }}</p>
     </a>
     <a href="/artikel" class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6 hover:scale-105 transition-transform cursor-pointer">
-        <p class="text-xs text-muted uppercase tracking-wider">Gesamt-Menge</p>
+        <p class="text-xs text-muted uppercase tracking-wider">{{ "Gesamt-Menge"|t(lang) }}</p>
         <p class="text-3xl font-bold">{{ total_menge }}</p>
     </a>
     <a href="/artikel?filter=niederbestand" class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6 hover:scale-105 transition-transform cursor-pointer {% if warnings|length > 0 %}border-yellow-500{% endif %}">
-        <p class="text-xs text-muted uppercase tracking-wider">Niederbestand</p>
+        <p class="text-xs text-muted uppercase tracking-wider">{{ "Niederbestand"|t(lang) }}</p>
         <p class="text-3xl font-bold {% if warnings|length > 0 %}text-amber-600 dark:text-amber-400{% endif %}">{{ warnings|length }}</p>
     </a>
     <a href="/artikel" class="card flex flex-col items-center justify-center text-center gap-2 min-w-[10rem] py-6 hover:scale-105 transition-transform cursor-pointer">
-        <p class="text-xs text-muted uppercase tracking-wider">Lagerwert</p>
+        <p class="text-xs text-muted uppercase tracking-wider">{{ "Lagerwert"|t(lang) }}</p>
         <p class="text-3xl font-bold">{{ gesamt_wert|euro }}</p>
     </a>
 </div>

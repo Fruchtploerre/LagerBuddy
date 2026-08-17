@@ -18,16 +18,16 @@
                     <i class="ti ti-package"></i> LagerBuddy
                 </a>
                 <div class="flex items-center gap-4">
-                    <a href="/" class="nav-link flex items-center gap-1"><i class="ti ti-dashboard"></i> Dashboard</a>
-                    <a href="/artikel" class="nav-link flex items-center gap-1"><i class="ti ti-list"></i> Artikel</a>
-                    <a href="/inventur" class="nav-link flex items-center gap-1"><i class="ti ti-clipboard-check"></i> Inventur</a>
+                    <a href="/" class="nav-link flex items-center gap-1"><i class="ti ti-dashboard"></i> {{ "Dashboard"|t(lang) }}</a>
+                    <a href="/artikel" class="nav-link flex items-center gap-1"><i class="ti ti-list"></i> {{ "Artikel"|t(lang) }}</a>
+                    <a href="/inventur" class="nav-link flex items-center gap-1"><i class="ti ti-clipboard-check"></i> {{ "Inventur"|t(lang) }}</a>
                 </div>
             </div>
             <div class="flex items-center gap-2">
                 <!-- Suche öffnen -->
                 <button id="suche-oeffnen" type="button" class="btn btn-outline flex items-center gap-2 px-3 py-2 text-sm">
                     <i class="ti ti-search"></i>
-                    <span class="hidden sm:inline">Suchen…</span>
+                    <span class="hidden sm:inline">{{ "Suchen…"|t(lang) }}</span>
                     <kbd class="text-xs bg-black/20 border border-white/20 rounded px-2 py-0.5 hidden md:inline-block">⌘ + K</kbd>
                 </button>
                 <!-- Theme-Toggle -->
@@ -54,7 +54,7 @@
         </div>
     </footer>
 
-    <!-- Globale Suche — PALETTE (Cmd+K): Modal mittig, Live-Ergebnisse für Artikel -->
+    <!-- Globale Suche — PALETTE (Cmd+K): Modal mittig, Live-Ergebnisse für {{ "Artikel"|t(lang) }} -->
     <div id="such-palette" class="fixed inset-0 z-50 opacity-0 pointer-events-none scale-95 transition-all duration-200 ease-out" role="dialog" aria-modal="true" aria-label="Globale Suche">
         <div id="such-backdrop" class="absolute inset-0 bg-black/50 transition-opacity duration-200"></div>
         <div class="relative mx-auto mt-24 max-w-xl px-4">
@@ -101,7 +101,7 @@
     });
     </script>
 
-    <!-- CMD+K-Suchpalette für Artikel -->
+    <!-- CMD+K-Suchpalette für {{ "Artikel"|t(lang) }} -->
     <script>
     (function() {
         var palette = document.getElementById('such-palette');
@@ -162,7 +162,7 @@
                     '<span class="w-8 h-8 shrink-0 flex items-center justify-center text-lg bg-subtle-dark rounded-lg"><i class="ti ti-package"></i></span>' +
                     '<span class="flex-1 min-w-0">' +
                         '<span class="block text-sm font-medium truncate">' + esc(item.name) + '</span>' +
-                        '<span class="block text-xs text-muted truncate">SKU: ' + esc(item.sku) + ' · Menge: ' + esc(String(item.menge)) + '</span>' +
+                        '<span class="block text-xs text-muted truncate">{{ "SKU"|t(lang) }}: ' + esc(item.sku) + ' · {{ "Menge"|t(lang) }}: ' + esc(String(item.menge)) + '</span>' +
                     '</span>';
                 (function(el) {
                     el.addEventListener('mouseenter', function() { setzeAktiv(parseInt(el.getAttribute('data-such-index'), 10)); });

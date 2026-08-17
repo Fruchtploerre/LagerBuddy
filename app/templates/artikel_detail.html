@@ -9,36 +9,36 @@
         </div>
         <div class="grid grid-cols-2 gap-4 mb-6">
             <div>
-                <p class="text-xs text-muted uppercase tracking-wider mb-1">SKU</p>
+                <p class="text-xs text-muted uppercase tracking-wider mb-1">{{ "SKU"|t(lang) }}</p>
                 <p class="font-mono">{{ article.sku }}</p>
             </div>
             <div>
-                <p class="text-xs text-muted uppercase tracking-wider mb-1">Bestand</p>
+                <p class="text-xs text-muted uppercase tracking-wider mb-1">{{ "Bestand"|t(lang) }}</p>
                 <p class="text-2xl font-bold">{% if article.menge <= article.mindestbestand %}<span class="badge badge-warning">{{ article.menge }}</span>{% else %}<span class="badge badge-ok">{{ article.menge }}</span>{% endif %}</p>
             </div>
             <div>
-                <p class="text-xs text-muted uppercase tracking-wider mb-1">Min. Bestand</p>
+                <p class="text-xs text-muted uppercase tracking-wider mb-1">{{ "Min. Bestand"|t(lang) }}</p>
                 <p>{{ article.mindestbestand }}</p>
             </div>
             <div>
-                <p class="text-xs text-muted uppercase tracking-wider mb-1">Lagerort</p>
+                <p class="text-xs text-muted uppercase tracking-wider mb-1">{{ "Lagerort"|t(lang) }}</p>
                 <p>{{ article.lagerort or '&mdash;' }}</p>
             </div>
             <div>
-                <p class="text-xs text-muted uppercase tracking-wider mb-1">Preis</p>
+                <p class="text-xs text-muted uppercase tracking-wider mb-1">{{ "Preis"|t(lang) }}</p>
                 <p class="text-lg font-semibold">{{ article.preis|euro }}</p>
             </div>
         </div>
         {% if article.notiz %}
         <div class="border-t border-border pt-4 mb-4">
-            <p class="text-xs text-muted uppercase tracking-wider mb-1">Notiz</p>
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">{{ "Notiz"|t(lang) }}</p>
             <p>{{ article.notiz }}</p>
         </div>
         {% endif %}
         <div class="flex gap-3 flex-wrap border-t border-border pt-4">
-            <button type="button" class="btn btn-outline" onclick="openEditModal({{ article.id }})"><i class="ti ti-edit"></i> Bearbeiten</button>
-            <a href="/artikel/{{ article.id }}/qr" class="btn btn-outline" target="_blank"><i class="ti ti-qrcode"></i> QR-Code</a>
-            <a href="/artikel/{{ article.id }}/etikett" class="btn btn-outline"><i class="ti ti-printer"></i> Etikett</a>
+            <button type="button" class="btn btn-outline" onclick="openEditModal({{ article.id }})"><i class="ti ti-edit"></i> {{ "Bearbeiten"|t(lang) }}</button>
+            <a href="/artikel/{{ article.id }}/qr" class="btn btn-outline" target="_blank"><i class="ti ti-qrcode"></i> {{ "QR-Code"|t(lang) }}</a>
+            <a href="/artikel/{{ article.id }}/etikett" class="btn btn-outline"><i class="ti ti-printer"></i> {{ "Etikett"|t(lang) }}</a>
             <a href="/artikel" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Zur&uuml;ck</a>
         </div>
     </div>

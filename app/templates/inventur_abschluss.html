@@ -2,7 +2,7 @@
 {% block title %}Inventur - Auswertung{% endblock %}
 {% block content %}
 <div class="flex items-center justify-between mb-6">
-    <h1 class="text-lg font-semibold"><i class="ti ti-clipboard-check"></i> Auswertung</h1>
+    <h1 class="text-lg font-semibold"><i class="ti ti-clipboard-check"></i> {{ "Auswertung"|t(lang) }}</h1>
 </div>
 
 <!-- Ergebnis-Hinweis -->
@@ -16,7 +16,7 @@
 <div class="card mb-6">
     <h2 class="text-lg font-semibold mb-3">Erfassungsergebnis</h2>
     <table class="table">
-        <thead><tr><th>Name</th><th>SKU</th><th>Alter Bestand</th><th>Neuer Bestand (Scans)</th><th>Differenz</th></tr></thead>
+        <thead><tr><th>{{ "Name"|t(lang) }}</th><th>{{ "SKU"|t(lang) }}</th><th>{{ "Alter Bestand"|t(lang) }}</th><th>{{ "Neuer Bestand (Scans)"|t(lang) }}</th><th>{{ "Differenz"|t(lang) }}</th></tr></thead>
         <tbody>
         {% for r in results %}
         <tr>
@@ -42,22 +42,22 @@
 
 <!-- Aktionen -->
 <div class="flex gap-3 flex-wrap">
-    <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('overlay-bestand').classList.remove('hidden')"><i class="ti ti-checks"></i> Bestand aktualisieren</button>
-    <a href="/inventur/scanner" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Weiter scannen</a>
-    <a href="/" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Zur&uuml;ck zum Dashboard</a>
+    <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('overlay-bestand').classList.remove('hidden')"><i class="ti ti-checks"></i> {{ "Bestand aktualisieren"|t(lang) }}</button>
+    <a href="/inventur/scanner" class="btn btn-outline"><i class="ti ti-arrow-left"></i> {{ "Weiter scannen"|t(lang) }}</a>
+    <a href="/" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Zur&uuml;ck zum {{ "Dashboard"|t(lang) }}</a>
 </div>
 
 <!-- Bestätigungs-Overlay -->
 <div id="overlay-bestand" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.5);">
     <div class="card max-w-md w-full mx-4 text-center">
         <div class="text-4xl mb-3"><i class="ti ti-alert-triangle text-amber-500"></i></div>
-        <h3 class="text-lg font-semibold mb-2">Bestand jetzt aktualisieren?</h3>
-        <p class="text-sm text-muted mb-6">Die neuen Best&auml;nde (Scan-Anzahl) werden als aktueller Bestand gespeichert. Vorherige Werte werden &uuml;berschrieben.</p>
+        <h3 class="text-lg font-semibold mb-2">{{ "Bestand"|t(lang) }} jetzt aktualisieren?</h3>
+        <p class="text-sm text-muted mb-6">Die neuen Best&auml;nde (Scan-Anzahl) werden als aktueller {{ "Bestand"|t(lang) }} gespeichert. Vorherige Werte werden &uuml;berschrieben.</p>
         <div class="flex gap-3 justify-center">
             <form method="post" action="/inventur/finalize">
-                <button type="submit" class="btn btn-primary"><i class="ti ti-checks"></i> Ja, aktualisieren</button>
+                <button type="submit" class="btn btn-primary"><i class="ti ti-checks"></i> {{ "Ja, aktualisieren"|t(lang) }}</button>
             </form>
-            <button type="button" class="btn btn-outline" onclick="document.getElementById('overlay-bestand').classList.add('hidden')"><i class="ti ti-x"></i> Abbrechen</button>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('overlay-bestand').classList.add('hidden')"><i class="ti ti-x"></i> {{ "Abbrechen"|t(lang) }}</button>
         </div>
     </div>
 </div>

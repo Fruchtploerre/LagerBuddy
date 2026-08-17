@@ -2,7 +2,7 @@
 {% block title %}Inventur - Scanner{% endblock %}
 {% block content %}
 <div class="flex items-center justify-between mb-6">
-    <h1 class="text-lg font-semibold"><i class="ti ti-barcode"></i> Scannen</h1>
+    <h1 class="text-lg font-semibold"><i class="ti ti-barcode"></i> {{ "Scannen"|t(lang) }}</h1>
     {% if sku_count > 0 %}
     <span class="badge badge-ok">{{ sku_count }} Skus erfasst</span>
     {% endif %}
@@ -10,7 +10,7 @@
 
 <!-- Hinweis -->
 <div class="card mb-6">
-    <p class="text-sm text-muted">SKUs per Barcode-Scanner einscannen, eintippen oder einf&uuml;gen — eine SKU pro Zeile. Die App z&auml;hlt am Ende automatisch, wie oft jede SKU vorkommt (= neuer Bestand).</p>
+    <p class="text-sm text-muted">SKUs per Barcode-Scanner einscannen, eintippen oder einf&uuml;gen — eine {{ "SKU"|t(lang) }} pro Zeile. Die App z&auml;hlt am Ende automatisch, wie oft jede {{ "SKU"|t(lang) }} vorkommt (= neuer Bestand).</p>
 </div>
 
 <!-- Formular mit Textarea -->
@@ -18,14 +18,14 @@
     <div class="card mb-6">
         <label class="label" for="sku-textarea">SKU-Felder</label>
         <textarea id="sku-textarea" name="skus_raw" rows="20" 
-                  placeholder="SKU-Nummern hier eingeben, scannen oder einf&uuml;gen...&#10;Eine SKU pro Zeile."
+                  placeholder="SKU-Nummern hier eingeben, scannen oder einf&uuml;gen...&#10;Eine {{ "SKU"|t(lang) }} pro Zeile."
                   class="input font-mono text-sm">{{ skus_text }}</textarea>
     </div>
 
     <!-- Aktionen -->
     <div class="flex gap-3 flex-wrap">
-        <button type="submit" class="btn btn-primary btn-lg"><i class="ti ti-checks"></i> Fertig — Auswerten</button>
-        <a href="/inventur" class="btn btn-outline"><i class="ti ti-x"></i> Abbrechen</a>
+        <button type="submit" class="btn btn-primary btn-lg"><i class="ti ti-checks"></i> {{ "Fertig — Auswerten"|t(lang) }}</button>
+        <a href="/inventur" class="btn btn-outline"><i class="ti ti-x"></i> {{ "Abbrechen"|t(lang) }}</a>
     </div>
 </form>
 

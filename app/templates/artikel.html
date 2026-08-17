@@ -5,18 +5,18 @@
     <div class="flex items-center gap-2">
         {% if filter == 'niederbestand' %}
         <span class="badge badge-warning"><i class="ti ti-alert-triangle"></i> Niederbestand-Filter</span>
-        <a href="/artikel" class="text-sm link hover:underline">Alle anzeigen</a>
+        <a href="/artikel" class="text-sm link hover:underline">{{ "Alle anzeigen"|t(lang) }}</a>
         {% else %}
-        <span class="badge badge-ok">{{ articles|length }}</span> Artikel
+        <span class="badge badge-ok">{{ articles|length }}</span> {{ "Artikel"|t(lang) }}
         {% endif %}
     </div>
-    <button type="button" class="btn btn-primary" onclick="document.getElementById('modal-neu').classList.remove('hidden')"><i class="ti ti-plus"></i> Neuer Artikel</button>
+    <button type="button" class="btn btn-primary" onclick="document.getElementById('modal-neu').classList.remove('hidden')"><i class="ti ti-plus"></i> {{ "Neuer Artikel"|t(lang) }}</button>
 </div>
 
 {% if articles %}
 <div class="card p-0 overflow-hidden">
     <table class="table">
-        <thead><tr><th>Name</th><th>SKU</th><th class="text-center">Bestand</th><th class="text-center">Min. Bestand</th><th>Preis</th><th>Lagerort</th><th></th></tr></thead>
+        <thead><tr><th>{{ "Name"|t(lang) }}</th><th>{{ "SKU"|t(lang) }}</th><th class="text-center">{{ "Bestand"|t(lang) }}</th><th class="text-center">{{ "Min. Bestand"|t(lang) }}</th><th>{{ "Preis"|t(lang) }}</th><th>{{ "Lagerort"|t(lang) }}</th><th></th></tr></thead>
         <tbody>
         {% for a in articles %}
         <tr class="hover:bg-subtle">
@@ -31,10 +31,10 @@
                     <button type="button" class="btn btn-outline btn-sm split-btn-main" onclick="openEditModal({{ a.id }})"><i class="ti ti-edit"></i></button>
                     <button type="button" class="btn btn-outline btn-sm split-btn-arrow" onclick="this.parentElement.classList.toggle('active')"><i class="ti ti-chevron-down"></i></button>
                     <div class="split-btn-dropdown">
-                        <a href="/artikel/{{ a.id }}" class="split-btn-item"><i class="ti ti-eye"></i> Details</a>
-                        <a href="/artikel/{{ a.id }}/etikett" class="split-btn-item"><i class="ti ti-printer"></i> Etikett</a>
-                        <a href="/artikel/{{ a.id }}/qr" class="split-btn-item" target="_blank"><i class="ti ti-qrcode"></i> QR-Code</a>
-                        <a href="/artikel/{{ a.id }}/loeschen" class="split-btn-item danger"><i class="ti ti-trash"></i> Löschen</a>
+                        <a href="/artikel/{{ a.id }}" class="split-btn-item"><i class="ti ti-eye"></i> {{ "Details"|t(lang) }}</a>
+                        <a href="/artikel/{{ a.id }}/etikett" class="split-btn-item"><i class="ti ti-printer"></i> {{ "Etikett"|t(lang) }}</a>
+                        <a href="/artikel/{{ a.id }}/qr" class="split-btn-item" target="_blank"><i class="ti ti-qrcode"></i> {{ "QR-Code"|t(lang) }}</a>
+                        <a href="/artikel/{{ a.id }}/loeschen" class="split-btn-item danger"><i class="ti ti-trash"></i> {{ "Löschen"|t(lang) }}</a>
                     </div>
                 </div>
             </td>
@@ -45,51 +45,51 @@
 </div>
 {% else %}
 <div class="card">
-    <p class="empty-state">Keine Artikel vorhanden.<br><button type="button" class="btn btn-primary mt-2" onclick="document.getElementById('modal-neu').classList.remove('hidden')">Artikel anlegen</button></p>
+    <p class="empty-state">Keine {{ "Artikel"|t(lang) }} vorhanden.<br><button type="button" class="btn btn-primary mt-2" onclick="document.getElementById('modal-neu').classList.remove('hidden')">{{ "Artikel"|t(lang) }} anlegen</button></p>
 </div>
 {% endif %}
 
-<!-- Modal: Neuer Artikel -->
+<!-- Modal: {{ "Neuer Artikel"|t(lang) }} -->
 <div id="modal-neu" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(0,0,0,0.5);">
     <div class="card max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-semibold">Neuen Artikel anlegen</h2>
+            <h2 class="text-lg font-semibold">{{ "Neuen Artikel anlegen"|t(lang) }}</h2>
             <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('modal-neu').classList.add('hidden')"><i class="ti ti-x"></i></button>
         </div>
         <form method="post" action="/artikel/neu" class="space-y-4">
             <div>
-                <label class="label">Name</label>
+                <label class="label">{{ "Name"|t(lang) }}</label>
                 <input type="text" name="name" class="input" required>
             </div>
             <div>
-                <label class="label">SKU</label>
+                <label class="label">{{ "SKU"|t(lang) }}</label>
                 <input type="text" name="sku" class="input" required>
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="label">Bestand</label>
+                    <label class="label">{{ "Bestand"|t(lang) }}</label>
                     <input type="number" name="menge" class="input" value="0" min="0">
                 </div>
                 <div>
-                    <label class="label">Min. Bestand</label>
+                    <label class="label">{{ "Min. Bestand"|t(lang) }}</label>
                     <input type="number" name="mindestbestand" class="input" value="0" min="0">
                 </div>
             </div>
             <div>
-                <label class="label">Preis (&euro;)</label>
+                <label class="label">{{ "Preis"|t(lang) }} (&euro;)</label>
                 <input type="number" name="preis" class="input" step="0.01" value="0">
             </div>
             <div>
-                <label class="label">Lagerort</label>
+                <label class="label">{{ "Lagerort"|t(lang) }}</label>
                 <input type="text" name="lagerort" class="input" placeholder="z.B. Regal A">
             </div>
             <div>
-                <label class="label">Notiz</label>
+                <label class="label">{{ "Notiz"|t(lang) }}</label>
                 <textarea name="notiz" class="input" rows="2"></textarea>
             </div>
             <div class="flex gap-3 justify-end">
-                <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-neu').classList.add('hidden')">Abbrechen</button>
-                <button type="submit" class="btn btn-primary"><i class="ti ti-check"></i> Speichern</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-neu').classList.add('hidden')">{{ "Abbrechen"|t(lang) }}</button>
+                <button type="submit" class="btn btn-primary"><i class="ti ti-check"></i> {{ "Speichern"|t(lang) }}</button>
             </div>
         </form>
     </div>

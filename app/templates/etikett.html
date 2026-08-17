@@ -8,7 +8,7 @@
         </style>
         <!-- Aktionen -->
         <div class="flex justify-center gap-3 mb-6 no-print">
-            <button onclick="window.print()" class="btn btn-primary"><i class="ti ti-printer"></i> Drucken</button>
+            <button onclick="window.print()" class="btn btn-primary"><i class="ti ti-printer"></i> {{ "Drucken"|t(lang) }}</button>
             <a href="/artikel/{{ article.id }}" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Zur&uuml;ck</a>
         </div>
 
@@ -19,11 +19,11 @@
                 <div class="min-w-0">
                     <div class="text-lg font-bold mb-2 leading-tight">{{ article.name }}</div>
                     <div class="text-xs space-y-0.5">
-                        <div><span class="font-semibold">SKU:</span> {{ article.sku }}</div>
-                        <div><span class="font-semibold">Lagerort:</span> {{ article.lagerort or '—' }}</div>
-                        <div><span class="font-semibold">Preis:</span> {{ article.preis|euro }}</div>
+                        <div><span class="font-semibold">{{ "SKU"|t(lang) }}:</span> {{ article.sku }}</div>
+                        <div><span class="font-semibold">{{ "Lagerort"|t(lang) }}:</span> {{ article.lagerort or '—' }}</div>
+                        <div><span class="font-semibold">{{ "Preis"|t(lang) }}:</span> {{ article.preis|euro }}</div>
                         {% if article.menge <= article.mindestbestand %}
-                        <div><span class="font-semibold text-red-600">Niederbestand!</span></div>
+                        <div><span class="font-semibold text-red-600">{{ "Niederbestand"|t(lang) }}!</span></div>
                         {% endif %}
                     </div>
                 </div>

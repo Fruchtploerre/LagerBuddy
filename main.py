@@ -13,6 +13,53 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 import secrets
 
+# Übersetzungen DE/EN
+_T = {
+    "Dashboard": ["Dashboard", "Dashboard"],
+    "Artikel": ["Articles", "Articles"],
+    "Inventur": ["Inventory", "Inventory"],
+    "Suchen…": ["Search…", "Search…"],
+    "Neuer Artikel": ["New Article", "New Article"],
+    "Alle anzeigen": ["Show all", "Show all"],
+    "Speichern": ["Save", "Save"],
+    "Abbrechen": ["Cancel", "Cancel"],
+    "Löschen": ["Delete", "Delete"],
+    "Bearbeiten": ["Edit", "Edit"],
+    "Etikett": ["Label", "Label"],
+    "QR-Code": ["QR Code", "QR Code"],
+    "Drucken": ["Print", "Print"],
+    "Bestand": ["Stock", "Stock"],
+    "Min. Bestand": ["Min. Stock", "Min. Stock"],
+    "Name": ["Name", "Name"],
+    "SKU": ["SKU", "SKU"],
+    "Preis": ["Price", "Price"],
+    "Lagerort": ["Location", "Location"],
+    "Notiz": ["Note", "Note"],
+    "Gesamt-Menge": ["Total Qty", "Total Qty"],
+    "Niederbestand": ["Low Stock", "Low Stock"],
+    "Lagerwert": ["Stock Value", "Stock Value"],
+    "Menge": ["Quantity", "Quantity"],
+    "Zurück": ["Back", "Back"],
+    "Weiter scannen": ["Continue scanning", "Continue scanning"],
+    "Fertig — Auswerten": ["Done — Evaluate", "Done — Evaluate"],
+    "Bestand aktualisieren": ["Update stock", "Update stock"],
+    "Auswertung": ["Evaluation", "Evaluation"],
+    "Scannen": ["Scanning", "Scanning"],
+    "Nachbestellen": ["Reorder", "Reorder"],
+    "Details": ["Details", "Details"],
+    "Ja, aktualisieren": ["Yes, update", "Yes, update"],
+    "Artikel bearbeiten": ["Edit Article", "Edit Article"],
+    "Neuen Artikel anlegen": ["New Article", "New Article"],
+    "Alter Bestand": ["Old Stock", "Old Stock"],
+    "Neuer Bestand (Scans)": ["New Stock (Scans)", "New Stock (Scans)"],
+    "Differenz": ["Difference", "Difference"],
+}
+def __(text, lang="de"):
+    e = _T.get(text)
+    if e:
+        return e[0] if lang == "de" else e[1]
+    return text
+
 def parse_skus(text: str) -> list[str]:
     """SKU-Text parsen: Trennzeichen (Zeilenumbruch, Komma, Tab, Semikolon, Pipe, Leerzeichen) ersetzen,
     dann evtl. aneinandergehaengte EAN-Codes (13er- oder 8er-Bloecke) splitten. Leere ignorieren."""
@@ -39,6 +86,7 @@ app.mount("/static", StaticFiles(directory="/app/app/static"), name="static")
 templates = Jinja2Templates(directory="/app/app/templates")
 # Euro-Format-Filter (DE: Komma statt Punkt)
 templates.env.filters["euro"] = lambda v: f"{v:,.2f} €".replace(",", "X").replace(".", ",").replace("X", ".")
+templates.env.filters["t"] = __
 templates.env.globals["now_year"] = datetime.now().year
 
 # Datenbank initialisieren
