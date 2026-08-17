@@ -25,9 +25,9 @@
     --color-text-placeholder: #9ca3af;
 
     /* Navigation & Footer */
-    --color-nav-bg: #ffffff;
-    --color-nav-border: #e5e7eb;
-    --color-footer-border: #e5e7eb;
+    --color-nav-bg: #1f2937;     /* immer dunkel */
+    --color-nav-border: #374151;
+    --color-footer-border: #374151;
 
     /* Link */
     --color-link: #2563eb;

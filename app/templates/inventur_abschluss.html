@@ -2,12 +2,12 @@
 {% block title %}Inventur - Auswertung{% endblock %}
 {% block content %}
 <div class="flex items-center justify-between mb-6">
-    <h1 class="page-title"><i class="ti ti-clipboard-check"></i> Inventur-Auswertung</h1>
+    <h1 class="text-lg font-semibold"><i class="ti ti-clipboard-check"></i> Auswertung</h1>
 </div>
 
 <!-- Ergebnis-Hinweis -->
-<div class="card mb-6 border-l-4 border-blue-500">
-    <p class="mb-2">Prüfe die erfassten Mengen. Mit „Bestand aktualisieren" wird der Lagerbestand uebernommen.</p>
+<div class="card mb-6">
+    <p class="mb-2">Pr&uuml;fe die erfassten Mengen. Mit &bdquo;Bestand aktualisieren&ldquo; wird der Lagerbestand &uuml;bernommen.</p>
     <p><strong>{{ results|length }}</strong> SKU(s) erfasst, {{ total_scans }} Scan(s).</p>
 </div>
 

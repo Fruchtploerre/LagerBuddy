@@ -2,14 +2,14 @@
 {% block title %}Inventur - Scanner{% endblock %}
 {% block content %}
 <div class="flex items-center justify-between mb-6">
-    <h1 class="page-title"><i class="ti ti-barcode"></i> SKU erfassen</h1>
+    <h1 class="text-lg font-semibold"><i class="ti ti-barcode"></i> Scannen</h1>
     {% if sku_count > 0 %}
     <span class="badge badge-ok">{{ sku_count }} Skus erfasst</span>
     {% endif %}
 </div>
 
 <!-- Hinweis -->
-<div class="card mb-6 border-l-4 border-blue-500">
+<div class="card mb-6">
     <p class="text-sm text-muted">SKUs per Barcode-Scanner einscannen, eintippen oder einf&uuml;gen — eine SKU pro Zeile. Die App z&auml;hlt am Ende automatisch, wie oft jede SKU vorkommt (= neuer Bestand).</p>
 </div>
 

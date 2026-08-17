@@ -1,10 +1,5 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="flex items-center justify-between mb-6">
-    <h1 class="page-title">Dashboard</h1>
-    <a href="/artikel/neu" class="btn btn-primary"><i class="ti ti-plus"></i> Neuer Artikel</a>
-</div>
-
 <!-- Statistik-Karten -->
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
     <div class="card flex items-center gap-3">
@@ -30,7 +25,7 @@
             <i class="ti ti-alert-triangle text-xl"></i>
         </div>
         <div>
-            <p class="text-2xl font-bold {% if warnings|length > 0 %}text-amber-600{% endif %}">{{ warnings|length }}</p>
+            <p class="text-2xl font-bold {% if warnings|length > 0 %}text-amber-600 dark:text-amber-400{% endif %}">{{ warnings|length }}</p>
             <p class="text-xs text-muted">Niederbestand</p>
         </div>
     </div>
@@ -39,7 +34,7 @@
             <i class="ti ti-coin-euro text-xl"></i>
         </div>
         <div>
-            <p class="text-2xl font-bold">{{ "%.2f"|format(gesamt_wert) }} €;</p>
+            <p class="text-2xl font-bold">{{ "%.2f"|format(gesamt_wert) }} &euro;</p>
             <p class="text-xs text-muted">Lagerwert</p>
         </div>
     </div>
@@ -48,7 +43,7 @@
 <!-- Warnungen -->
 {% if warnings %}
 <div class="card mb-6 border-l-4 border-yellow-500">
-    <h2 class="text-lg font-semibold mb-2 text-yellow-700"><i class="ti ti-alert-triangle"></i> Niederbestand</h2>
+    <h2 class="text-lg font-semibold mb-2 text-yellow-700 dark:text-yellow-300"><i class="ti ti-alert-triangle"></i> Niederbestand</h2>
     <table class="table">
         <thead><tr><th>Name</th><th>SKU</th><th>Menge</th><th>Mindest</th><th>Lagerort</th><th></th></tr></thead>
         <tbody>
@@ -67,5 +62,23 @@
 </div>
 {% endif %}
 
-<a href="/artikel" class="btn btn-primary"><i class="ti ti-list"></i> Alle Artikel verwalten</a>
+<!-- Aktionen: Split-Button -->
+<div class="flex justify-center gap-3 mt-6">
+    <div class="split-btn" onclick="this.classList.toggle('active')">
+        <a href="/artikel/neu" class="btn btn-primary split-btn-main"><i class="ti ti-plus"></i> Neuer Artikel</a>
+        <button type="button" class="btn btn-primary split-btn-arrow" onclick="event.stopPropagation();this.parentElement.classList.toggle('active')"><i class="ti ti-chevron-down"></i></button>
+        <div class="split-btn-dropdown">
+            <a href="/artikel" class="split-btn-item"><i class="ti ti-list"></i> Alle Artikel verwalten</a>
+            <a href="/inventur" class="split-btn-item"><i class="ti ti-clipboard-check"></i> Inventur</a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('click', function(e) {
+    document.querySelectorAll('.split-btn').forEach(function(s) {
+        if (!s.contains(e.target)) s.classList.remove('active');
+    });
+});
+</script>
 {% endblock %}

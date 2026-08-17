@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<h1 class="page-title">Artikel l&ouml;schen</h1>
+<h1 class="text-lg font-semibold">Artikel l&ouml;schen</h1>
 <div class="card max-w-lg border-l-4 border-red-500">
     <p class="mb-4 text-strong">Möchtest du <strong>"{{ article.name }}"</strong> wirklich unwiderruflich l&ouml;schen?</p>
     <form method="post" action="/artikel/{{ article.id }}/loeschen" onsubmit="return confirm('Artikel \"{{ article.name }}\" endgültig löschen?')">
