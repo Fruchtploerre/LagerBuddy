@@ -9,12 +9,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <link rel="stylesheet" href="/static/global.css">
 </head>
-<body class="min-h-screen flex flex-col bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+<body class="min-h-screen flex flex-col">
     <!-- Navigation -->
-    <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
+    <nav class="nav-bar">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
             <div class="flex items-center gap-6 flex-wrap">
-                <a href="/" class="text-xl font-bold text-blue-600 dark:text-blue-400 flex items-center gap-2">
+                <a href="/" class="text-xl font-bold flex items-center gap-2 link">
                     <i class="ti ti-package"></i> Lager
                 </a>
                 <div class="flex items-center gap-4">
@@ -28,7 +28,7 @@
                 <button id="suche-oeffnen" type="button" class="btn btn-outline btn-sm flex items-center gap-1.5">
                     <i class="ti ti-search"></i>
                     <span class="hidden sm:inline">Suchen…</span>
-                    <kbd class="text-[10px] bg-gray-200 border border-gray-300 rounded px-1 py-0 text-gray-500 dark:bg-gray-600 dark:border-gray-500 dark:text-gray-300 hidden md:inline-block">⌘K</kbd>
+                    <kbd class="text-[10px] bg-subtle-dark border border-border-light rounded px-1 py-0 text-muted hidden md:inline-block">⌘K</kbd>
                 </button>
                 <!-- Theme-Toggle -->
                 <button id="theme-toggle" type="button" class="nav-link" title="Dark/Light umschalten">
@@ -44,26 +44,26 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-gray-200 dark:border-gray-700 mt-8">
-        <div class="max-w-6xl mx-auto px-4 py-4 text-center text-sm text-gray-400">
+    <footer class="footer-bar mt-8">
+        <div class="max-w-6xl mx-auto px-4 py-4 text-center text-sm text-muted">
             Lager-App v1.2
         </div>
     </footer>
 
     <!-- Globale Suche — PALETTE (Cmd+K): Modal mittig, Live-Ergebnisse für Artikel -->
     <div id="such-palette" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Globale Suche">
-        <div id="such-backdrop" class="absolute inset-0 bg-gray-900/50 dark:bg-gray-950/70"></div>
+        <div id="such-backdrop" class="absolute inset-0 bg-black/50"></div>
         <div class="relative mx-auto mt-24 max-w-xl px-4">
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-                <div class="relative flex items-center border-b border-gray-200 dark:border-gray-700">
-                    <svg class="w-5 h-5 absolute left-4 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <div class="card shadow-2xl overflow-hidden !border-0">
+                <div class="relative flex items-center border-b border-solid border-border">
+                    <svg class="w-5 h-5 absolute left-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     <input id="such-eingabe" type="text" autocomplete="off" spellcheck="false"
-                           class="w-full pl-12 pr-16 py-4 text-base bg-transparent outline-none placeholder-gray-400 dark:placeholder-gray-500 text-gray-900 dark:text-gray-100"
+                           class="w-full pl-12 pr-16 py-4 text-base bg-transparent outline-none placeholder-text-placeholder"
                            placeholder="Suchen… (Cmd+K)">
-                    <kbd class="absolute right-4 text-[10px] bg-gray-100 border border-gray-200 rounded px-1.5 py-0.5 text-gray-400 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400">Esc</kbd>
+                    <kbd class="absolute right-4 text-[10px] bg-subtle border border-border-light rounded px-1.5 py-0.5 text-muted">Esc</kbd>
                 </div>
                 <div id="such-ergebnisse" class="max-h-[24rem] overflow-y-auto p-2"></div>
-                <div id="such-hinweis" class="px-4 py-3 text-xs text-gray-400 dark:text-gray-500 border-t border-gray-100 dark:border-gray-700">
+                <div id="such-hinweis" class="px-4 py-3 text-xs text-muted border-t border-solid border-border">
                     ↑↓ navigieren · Enter öffnen · Esc schließen
                 </div>
             </div>
@@ -150,13 +150,13 @@
                 var item = liste[i];
                 var a = document.createElement('a');
                 a.href = '/artikel/' + item.id;
-                a.className = 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition cursor-pointer';
+                a.className = 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition cursor-pointer bg-highlight';
                 a.setAttribute('data-such-index', String(i));
                 a.innerHTML =
-                    '<span class="w-8 h-8 shrink-0 flex items-center justify-center text-lg bg-gray-100 dark:bg-gray-700 rounded-lg"><i class="ti ti-package"></i></span>' +
+                    '<span class="w-8 h-8 shrink-0 flex items-center justify-center text-lg bg-subtle-dark rounded-lg"><i class="ti ti-package"></i></span>' +
                     '<span class="flex-1 min-w-0">' +
-                        '<span class="block text-sm font-medium text-gray-900 dark:text-gray-100 truncate">' + esc(item.name) + '</span>' +
-                        '<span class="block text-xs text-gray-500 dark:text-gray-400 truncate">SKU: ' + esc(item.sku) + ' · Menge: ' + esc(String(item.menge)) + '</span>' +
+                        '<span class="block text-sm font-medium truncate">' + esc(item.name) + '</span>' +
+                        '<span class="block text-xs text-muted truncate">SKU: ' + esc(item.sku) + ' · Menge: ' + esc(String(item.menge)) + '</span>' +
                     '</span>';
                 (function(el) {
                     el.addEventListener('mouseenter', function() { setzeAktiv(parseInt(el.getAttribute('data-such-index'), 10)); });
@@ -168,12 +168,12 @@
 
         function setzeAktiv(idx) {
             if (aktivIndex >= 0 && aktivIndex < treffer.length) {
-                treffer[aktivIndex].classList.remove('bg-gray-100', 'dark:bg-gray-700');
+                treffer[aktivIndex].classList.remove('bg-highlight');
             }
             aktivIndex = idx;
             if (aktivIndex >= 0 && aktivIndex < treffer.length) {
                 var el = treffer[aktivIndex];
-                el.classList.add('bg-gray-100', 'dark:bg-gray-700');
+                el.classList.add('bg-highlight');
                 if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
             }
         }

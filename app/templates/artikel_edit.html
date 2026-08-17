@@ -7,12 +7,12 @@
             <div>
                 <label class="label">Name *</label>
                 <input type="text" name="name" value="{{ article.get('name', '') }}" class="input" placeholder="z.B. Schraube M6x20">
-                {% if errors and errors.name %}<span class="text-red-600 text-sm">{{ errors.name }}</span>{% endif %}
+                {% if errors and errors.name %}<span class="danger text-sm">{{ errors.name }}</span>{% endif %}
             </div>
             <div>
                 <label class="label">SKU *</label>
                 <input type="text" name="sku" value="{{ article.get('sku', '') }}" class="input" placeholder="z.B. SCH-M6-001">
-                {% if errors and errors.sku %}<span class="text-red-600 text-sm">{{ errors.sku }}</span>{% endif %}
+                {% if errors and errors.sku %}<span class="danger text-sm">{{ errors.sku }}</span>{% endif %}
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div>
@@ -29,7 +29,7 @@
                 <input type="text" name="lagerort" value="{{ article.get('lagerort', '') }}" class="input" placeholder="z.B. Regal A3">
             </div>
             <div>
-                <label class="label">Preis (&euro;)</label>
+                <label class="label"> Preis (&euro;)</label>
                 <input type="number" step="0.01" name="preis" value="{{ article.get('preis', 0) }}" class="input">
             </div>
             <div>

@@ -13,7 +13,7 @@
         {% for a in articles %}
         <tr>
             <td>{{ a.id }}</td>
-            <td><a href="/artikel/{{ a.id }}" class="text-blue-600 dark:text-blue-400 hover:underline">{{ a.name }}</a></td>
+            <td><a href="/artikel/{{ a.id }}" class="link hover:underline">{{ a.name }}</a></td>
             <td>{{ a.sku }}</td>
             <td>{% if a.menge <= a.mindestbestand %}<span class="badge badge-warning">{{ a.menge }}</span>{% else %}<span class="badge badge-ok">{{ a.menge }}</span>{% endif %}</td>
             <td>{{ a.mindestbestand }}</td>
@@ -44,7 +44,6 @@
 // Split-Button: Klick außerhalb schließt Dropdowns
 document.addEventListener('click', function(e) {
     var target = e.target;
-    // Prüfen ob innerhalb einer split-btn geklickt wurde
     var insideSplitBtn = target.closest('.split-btn');
     if (!insideSplitBtn) {
         var buttons = document.querySelectorAll('.split-btn');

@@ -8,39 +8,39 @@
 <!-- Statistik-Karten -->
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
     <div class="card flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-300">
+        <div class="icon-box bg-blue-100 text-blue-600">
             <i class="ti ti-box text-xl"></i>
         </div>
         <div>
             <p class="text-2xl font-bold">{{ articles|length }}</p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">Artikel</p>
+            <p class="text-xs text-muted">Artikel</p>
         </div>
     </div>
     <div class="card flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900 flex items-center justify-center text-green-600 dark:text-green-300">
+        <div class="icon-box bg-green-100 text-green-600">
             <i class="ti ti-stack-2 text-xl"></i>
         </div>
         <div>
             <p class="text-2xl font-bold">{{ total_menge }}</p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">Gesamt-Menge</p>
+            <p class="text-xs text-muted">Gesamt-Menge</p>
         </div>
     </div>
     <div class="card flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900 flex items-center justify-center text-amber-600 dark:text-amber-300">
+        <div class="icon-box bg-amber-100 text-amber-600">
             <i class="ti ti-alert-triangle text-xl"></i>
         </div>
         <div>
-            <p class="text-2xl font-bold {% if warnings|length > 0 %}text-amber-600 dark:text-amber-400{% endif %}">{{ warnings|length }}</p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">Niederbestand</p>
+            <p class="text-2xl font-bold {% if warnings|length > 0 %}text-amber-600{% endif %}">{{ warnings|length }}</p>
+            <p class="text-xs text-muted">Niederbestand</p>
         </div>
     </div>
     <div class="card flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900 flex items-center justify-center text-purple-600 dark:text-purple-300">
+        <div class="icon-box bg-purple-100 text-purple-600">
             <i class="ti ti-coin-euro text-xl"></i>
         </div>
         <div>
             <p class="text-2xl font-bold">{{ "%.2f"|format(gesamt_wert) }} €;</p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">Lagerwert</p>
+            <p class="text-xs text-muted">Lagerwert</p>
         </div>
     </div>
 </div>
@@ -48,13 +48,13 @@
 <!-- Warnungen -->
 {% if warnings %}
 <div class="card mb-6 border-l-4 border-yellow-500">
-    <h2 class="text-lg font-semibold mb-2 text-yellow-700 dark:text-yellow-300"><i class="ti ti-alert-triangle"></i> Niederbestand</h2>
+    <h2 class="text-lg font-semibold mb-2 text-yellow-700"><i class="ti ti-alert-triangle"></i> Niederbestand</h2>
     <table class="table">
         <thead><tr><th>Name</th><th>SKU</th><th>Menge</th><th>Mindest</th><th>Lagerort</th><th></th></tr></thead>
         <tbody>
         {% for w in warnings %}
         <tr>
-            <td><a href="/artikel/{{ w.id }}" class="text-blue-600 dark:text-blue-400 hover:underline">{{ w.name }}</a></td>
+            <td><a href="/artikel/{{ w.id }}" class="link hover:underline">{{ w.name }}</a></td>
             <td>{{ w.sku }}</td>
             <td><span class="badge badge-warning">{{ w.menge }}</span></td>
             <td>{{ w.mindestbestand }}</td>

@@ -297,7 +297,7 @@ async def inventur_scanner_get(request: Request):
                 d = dict(s)
                 # Artikel-Namen suchen
                 art = conn.execute(
-                    "SELECT name, sku, menge FROM artikel WHERE sku=? OR barcode=?",
+                    "SELECT name, sku, menge FROM artikel WHERE sku=?",
                     (d["wert"], d["wert"])
                 ).fetchone()
                 d["name"] = art["name"] if art else ""
@@ -340,7 +340,7 @@ async def inventur_abschluss_view(request: Request):
             
             # Artikel finden
             art = conn.execute(
-                "SELECT id, name, sku, menge FROM artikel WHERE sku=? OR barcode=?",
+                "SELECT id, name, sku, menge FROM artikel WHERE sku=?",
                 (wert, wert)
             ).fetchone()
             
@@ -383,10 +383,10 @@ async def inventur_finalize(request: Request):
         for e in entries:
             wert = e["wert"]
             new_menge = e["cnt"]
-            # Artikel aktualisieren (by sku oder barcode)
+            # Artikel aktualisieren (by sku)
             conn.execute(
-                "UPDATE artikel SET menge=? WHERE sku=? OR barcode=?",
-                (new_menge, wert, wert)
+                "UPDATE artikel SET menge=? WHERE sku=?",
+                (new_menge, wert)
             )
             updated_count += 1
         
