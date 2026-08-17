@@ -182,6 +182,15 @@ async def artikel_detail(request: Request, item_id: int):
         "request": request, "article": dict(row),
     })
 
+# API: Artikel-Daten als JSON (für Edit-Modal)
+@app.get("/api/artikel/{item_id}")
+async def api_artikel(item_id: int):
+    with db_session() as conn:
+        row = conn.execute("SELECT * FROM artikel WHERE id=?", (item_id,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Artikel nicht gefunden.")
+    return dict(row)
+
 
 # --- Loeschen ---------------------------------------------------------
 @app.get("/artikel/{item_id}/loeschen", response_class=HTMLResponse)

@@ -16,7 +16,7 @@
 {% if articles %}
 <div class="card p-0 overflow-hidden">
     <table class="table">
-        <thead><tr><th>Name</th><th>SKU</th><th>Menge</th><th>Mindestbestand</th><th>Preis</th><th>Lagerort</th><th></th></tr></thead>
+        <thead><tr><th>Name</th><th>SKU</th><th>Bestand</th><th>Min. Bestand</th><th>Preis</th><th>Lagerort</th><th></th></tr></thead>
         <tbody>
         {% for a in articles %}
         <tr class="hover:bg-subtle">
@@ -28,9 +28,10 @@
             <td class="text-muted text-sm">{{ a.lagerort or '&mdash;' }}</td>
             <td class="whitespace-nowrap">
                 <div class="split-btn" data-article="{{ a.id }}">
-                    <a href="/artikel/{{ a.id }}/edit" class="btn btn-outline btn-sm split-btn-main"><i class="ti ti-edit"></i></a>
+                    <button type="button" class="btn btn-outline btn-sm split-btn-main" onclick="openEditModal({{ a.id }})"><i class="ti ti-edit"></i></button>
                     <button type="button" class="btn btn-outline btn-sm split-btn-arrow" onclick="this.parentElement.classList.toggle('active')"><i class="ti ti-chevron-down"></i></button>
                     <div class="split-btn-dropdown">
+                        <a href="/artikel/{{ a.id }}" class="split-btn-item"><i class="ti ti-eye"></i> Details</a>
                         <a href="/artikel/{{ a.id }}/etikett" class="split-btn-item"><i class="ti ti-printer"></i> Etikett</a>
                         <a href="/artikel/{{ a.id }}/qr" class="split-btn-item" target="_blank"><i class="ti ti-qrcode"></i> QR-Code</a>
                         <a href="/artikel/{{ a.id }}/loeschen" class="split-btn-item danger"><i class="ti ti-trash"></i> Löschen</a>
@@ -66,11 +67,11 @@
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="label">Menge</label>
+                    <label class="label">Bestand</label>
                     <input type="number" name="menge" class="input" value="0" min="0">
                 </div>
                 <div>
-                    <label class="label">Mindestbestand</label>
+                    <label class="label">Min. Bestand</label>
                     <input type="number" name="mindestbestand" class="input" value="0" min="0">
                 </div>
             </div>
@@ -95,11 +96,28 @@
 </div>
 
 <script>
-// Split-Button: Klick außerhalb schließt Dropdowns
+function openEditModal(id) {
+    fetch('/api/artikel/' + id)
+        .then(function(r) { return r.json(); })
+        .then(function(a) {
+            var m = document.getElementById('modal-edit');
+            var f = m.querySelector('form');
+            f.action = '/artikel/' + id + '/edit';
+            f.querySelector('[name=name]').value = a.name || '';
+            f.querySelector('[name=sku]').value = a.sku || '';
+            f.querySelector('[name=menge]').value = a.menge || 0;
+            f.querySelector('[name=mindestbestand]').value = a.mindestbestand || 0;
+            f.querySelector('[name=lagerort]').value = a.lagerort || '';
+            f.querySelector('[name=preis]').value = a.preis || 0;
+            f.querySelector('[name=notiz]').value = a.notiz || '';
+            m.classList.remove('hidden');
+        });
+}
 document.addEventListener('click', function(e) {
     document.querySelectorAll('.split-btn').forEach(function(s) {
         if (!s.contains(e.target)) s.classList.remove('active');
     });
 });
 </script>
+{% include "modal_edit.html" %}
 {% endblock %}

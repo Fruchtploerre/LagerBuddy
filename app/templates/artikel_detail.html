@@ -1,22 +1,65 @@
 {% extends "base.html" %}
 {% block content %}
-<h1 class="text-lg font-semibold">{{ article.name }}</h1>
-<div class="card max-w-2xl">
-    <table class="table mb-6">
-        <tr><th style="width:40%">ID</th><td>{{ article.id }}</td></tr>
-        <tr><th>Name</th><td>{{ article.name }}</td></tr>
-        <tr><th>SKU</th><td>{{ article.sku }}</td></tr>
-        <tr><th>Menge</th><td>{% if article.menge <= article.mindestbestand %}<span class="badge badge-warning">{{ article.menge }}</span>{% else %}<span class="badge badge-ok">{{ article.menge }}</span>{% endif %}</td></tr>
-        <tr><th>Mindestbestand</th><td>{{ article.mindestbestand }}</td></tr>
-        <tr><th>Lagerort</th><td>{{ article.lagerort or '&mdash;' }}</td></tr>
-        <tr><th>Preis</th><td>{{ article.preis|euro }}</td></tr>
-        <tr><th>Notiz</th><td>{{ article.notiz or '&mdash;' }}</td></tr>
-    </table>
-    <div class="flex gap-3 flex-wrap">
-        <a href="/artikel/{{ article.id }}/edit" class="btn btn-outline">&#9998; Bearbeiten</a>
-        <a href="/artikel/{{ article.id }}/qr" class="btn btn-outline" target="_blank">&#128247; QR-Code</a>
-        <a href="/artikel/{{ article.id }}/etikett" class="btn btn-outline">&#128203; Etikett drucken</a>
-        <a href="/artikel" class="btn btn-outline">&larr; Zur&uuml;ck zur Liste</a>
+<div class="max-w-2xl mx-auto">
+    <div class="card">
+        <div class="flex items-center justify-between mb-4">
+            <h1 class="text-lg font-semibold">{{ article.name }}</h1>
+            <span class="badge">#{{ article.id }}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div>
+                <p class="text-xs text-muted uppercase tracking-wider mb-1">SKU</p>
+                <p class="font-mono">{{ article.sku }}</p>
+            </div>
+            <div>
+                <p class="text-xs text-muted uppercase tracking-wider mb-1">Bestand</p>
+                <p class="text-2xl font-bold">{% if article.menge <= article.mindestbestand %}<span class="badge badge-warning">{{ article.menge }}</span>{% else %}<span class="badge badge-ok">{{ article.menge }}</span>{% endif %}</p>
+            </div>
+            <div>
+                <p class="text-xs text-muted uppercase tracking-wider mb-1">Min. Bestand</p>
+                <p>{{ article.mindestbestand }}</p>
+            </div>
+            <div>
+                <p class="text-xs text-muted uppercase tracking-wider mb-1">Lagerort</p>
+                <p>{{ article.lagerort or '&mdash;' }}</p>
+            </div>
+            <div>
+                <p class="text-xs text-muted uppercase tracking-wider mb-1">Preis</p>
+                <p class="text-lg font-semibold">{{ article.preis|euro }}</p>
+            </div>
+        </div>
+        {% if article.notiz %}
+        <div class="border-t border-border pt-4 mb-4">
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">Notiz</p>
+            <p>{{ article.notiz }}</p>
+        </div>
+        {% endif %}
+        <div class="flex gap-3 flex-wrap border-t border-border pt-4">
+            <button type="button" class="btn btn-outline" onclick="openEditModal({{ article.id }})"><i class="ti ti-edit"></i> Bearbeiten</button>
+            <a href="/artikel/{{ article.id }}/qr" class="btn btn-outline" target="_blank"><i class="ti ti-qrcode"></i> QR-Code</a>
+            <a href="/artikel/{{ article.id }}/etikett" class="btn btn-outline"><i class="ti ti-printer"></i> Etikett</a>
+            <a href="/artikel" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Zur&uuml;ck</a>
+        </div>
     </div>
 </div>
+<script>
+function openEditModal(id) {
+    fetch('/api/artikel/' + id)
+        .then(function(r) { return r.json(); })
+        .then(function(a) {
+            var m = document.getElementById('modal-edit');
+            var f = m.querySelector('form');
+            f.action = '/artikel/' + id + '/edit';
+            f.querySelector('[name=name]').value = a.name || '';
+            f.querySelector('[name=sku]').value = a.sku || '';
+            f.querySelector('[name=menge]').value = a.menge || 0;
+            f.querySelector('[name=mindestbestand]').value = a.mindestbestand || 0;
+            f.querySelector('[name=lagerort]').value = a.lagerort || '';
+            f.querySelector('[name=preis]').value = a.preis || 0;
+            f.querySelector('[name=notiz]').value = a.notiz || '';
+            m.classList.remove('hidden');
+        });
+}
+</script>
+{% include "modal_edit.html" %}
 {% endblock %}
