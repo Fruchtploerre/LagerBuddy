@@ -37,8 +37,8 @@
                 <textarea name="notiz" rows="3" class="input">{{ article.get('notiz', '') }}</textarea>
             </div>
             <div class="flex gap-3 pt-2">
-                <button type="submit" class="btn btn-primary">Aktualisieren</button>
-                <a href="/artikel/{{ article.id }}" class="btn btn-outline">Zur&uuml;ck</a>
+                <button type="submit" class="btn btn-primary">{{ "Aktualisieren"|t(lang) }}</button>
+                <a href="/artikel/{{ article.id }}" class="btn btn-outline">{{ "Zurück"|t(lang) }}</a>
             </div>
         </div>
     </form>

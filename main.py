@@ -74,6 +74,8 @@ _T = {
     "SKUs per Barcode-Scanner einscannen, eintippen oder einfgen — eine SKU pro Zeile.": ["Scan SKUs with barcode scanner, type or paste — one SKU per line.", "Scan SKUs with barcode scanner, type or paste — one SKU per line."],
     "Die App zählt am Ende automatisch, wie oft jede SKU vorkommt ( = neuer Bestand).": ["The app automatically counts how often each SKU appears (= new stock).", "The app automatically counts how often each SKU appears (= new stock)."],
     "SKU-Nummern hier eingeben, scannen oder einfgen...": ["Enter SKU numbers, scan or paste...", "Enter SKU numbers, scan or paste..."],
+    "Zurück zum Dashboard": ["Back to Dashboard", "Back to Dashboard"],
+    "Inventur starten": ["Start Inventory", "Start Inventory"],
 }
 def __(text, lang="de"):
     # Keys im Dict sind die deutschen Texte

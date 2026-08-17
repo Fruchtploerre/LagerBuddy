@@ -6,7 +6,7 @@
     <form method="post" action="/artikel/{{ article.id }}/loeschen" onsubmit="return confirm('Artikel \"{{ article.name }}\" endgültig löschen?')">
         <div class="flex gap-3">
             <button type="submit" class="btn btn-danger">{{ "Ja, löschen"|t(lang) }}</button>
-            <a href="/artikel/{{ article.id }}" class="btn btn-outline">Abbrechen</a>
+            <a href="/artikel/{{ article.id }}" class="btn btn-outline">{{ "Abbrechen"|t(lang) }}</a>
         </div>
     </form>
 </div>

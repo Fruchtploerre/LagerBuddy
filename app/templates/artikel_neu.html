@@ -37,8 +37,8 @@
                 <textarea name="notiz" rows="3" class="input">{{ notiz or '' }}</textarea>
             </div>
             <div class="flex gap-3 pt-2">
-                <button type="submit" class="btn btn-primary">Speichern</button>
-                <a href="/artikel" class="btn btn-outline">Abbrechen</a>
+                <button type="submit" class="btn btn-primary">{{ "Speichern"|t(lang) }}</button>
+                <a href="/artikel" class="btn btn-outline">{{ "Abbrechen"|t(lang) }}</a>
             </div>
         </div>
     </form>
