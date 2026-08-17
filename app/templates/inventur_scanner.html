@@ -3,43 +3,39 @@
 {% block content %}
 <div class="flex items-center justify-between mb-6">
     <h1 class="page-title"><i class="ti ti-camera"></i> Inventur erfassen</h1>
-    <span class="badge badge-ok">{{ scanned_count }} / {{ total_count }}</span>
+    <span class="badge badge-ok">{{ total_scans }} erfasst</span>
 </div>
 
-<!-- Kamera -->
+<!-- Kamera und Eingabe -->
 <div class="card mb-6">
-    <h2 class="text-lg font-semibold mb-3"><i class="ti ti-barcode"></i> Artikel scannen</h2>
+    <h2 class="text-lg font-semibold mb-3"><i class="ti ti-barcode"></i> Barcode scannen / SKU eingeben</h2>
     
     <div id="reader" style="width: 100%; max-width: 500px; margin: 0 auto 1rem auto;"></div>
     
-    <form method="post" id="scan-form" onsubmit="return handleManual(event)">
+    <form method="post" onsubmit="return handleManual(event)">
         <div class="space-y-4">
             <div>
-                <label class="label">SKU eingeben</label>
-                <input type="text" id="barcode-input" name="sku" class="input" placeholder="SKU nach Eingabe...">
+                <label class="label">SKU oder Barcode</label>
+                <input type="text" id="barcode-input" name="wert" class="input" placeholder="SKU nach Eingabe..." autofocus>
             </div>
-            <div>
-                <label class="label" for="notiz">Notiz (optional)</label>
-                <textarea id="notiz" name="notiz" class="input" rows="2" placeholder="Bemerkung zu diesem Scan..."></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary w-full"><i class="ti ti-check"></i> Bestätigen</button>
+            <button type="submit" class="btn btn-primary w-full"><i class="ti ti-plus"></i> Erfassen</button>
         </div>
     </form>
 </div>
 
-<!-- Erfasste Artikel mit Scan-Anzahl und Notizen -->
+<!-- Gescannte Artikel -->
 <div class="card mb-6">
-    <h2 class="text-lg font-semibold mb-3">Scan-Protokoll ({{ scan_counts|length }} / {{ total_count }})</h2>
+    <h2 class="text-lg font-semibold mb-3">Gescannte SKUs ({{ scan_counts|length }})</h2>
     {% if scan_counts %}
     <table class="table">
-        <thead><tr><th>Name</th><th>SKU</th><th>Scans</th><th>Notizen</th></tr></thead>
+        <thead><tr><th>Name</th><th>SKU</th><th>Alter Bestand</th><th>Scans</th></tr></thead>
         <tbody>
         {% for s in scan_counts %}
         <tr>
-            <td>{{ s.name }}</td>
-            <td class="font-mono text-sm">{{ s.sku }}</td>
+            <td>{{ s.name or '—' }}</td>
+            <td class="font-mono text-sm">{{ s.sku or s.wert }}</td>
+            <td>{% if s.alter_bestand > 0 %}<span class="badge badge-ok">{{ s.alter_bestand }}</span>{% else %}—{% endif %}</td>
             <td><strong>{{ s.anzahl }}</strong></td>
-            <td class="text-sm text-gray-500 dark:text-gray-400">{{ s.notizen or '—' }}</td>
         </tr>
         {% endfor %}
         </tbody>
@@ -47,37 +43,6 @@
     {% else %}
     <p class="empty-state"><i class="ti ti-scan-off text-4xl block mb-2"></i>Noch keine Artikel gescannt.</p>
     {% endif %}
-</div>
-
-<!-- Alle Artikel zur Übersicht -->
-<div class="card mb-6">
-    <h2 class="text-lg font-semibold mb-3">Alle Artikel ({{ total_count }})</h2>
-    <table class="table">
-        <thead><tr><th>Name</th><th>SKU</th><th>Status</th><th>Aktion</th></tr></thead>
-        <tbody>
-        {% for a in articles %}
-        <tr>
-            <td>{{ a.name }}</td>
-            <td class="font-mono text-sm">{{ a.sku }}</td>
-            <td>
-                {% set ist_bezirk = False %}
-                {% for s in scan_counts %}
-                    {% if s.artikel_id == a.id %}
-                        <span class="badge badge-ok">{{ s.anzahl }}× gescannt</span>
-                        {% set ist_bezirk = True %}
-                    {% endif %}
-                {% endfor %}
-                {% if not ist_bezirk %}
-                    —
-                {% endif %}
-            </td>
-            <td class="whitespace-nowrap">
-                <button type="button" onclick="scanArticle('{{ a.id }}', '{{ a.sku }}')" class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Scannen</button>
-            </td>
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
 </div>
 
 <!-- Aktionen -->
@@ -91,43 +56,29 @@
 
 <script>
 (function() {
+    // Alle Skus aus Templates holen für Fuzzy-Lookup
     var articleMap = {};
-    {% for a in articles %}
-    articleMap['{{ a.sku }}'] = { id: {{ a.id }}, sku: '{{ a.sku }}' };
+    {% for s in scan_counts %}
+    articleMap['{{ s.wert }}'] = { name: '{{ s.name }}', sku: '{{ s.sku }}' };
     {% endfor %}
 
-    // Kamerascanner starten
-    var html5QrCode = new Html5Qrcode("reader");
-    
     function processBarcode(rawText) {
         var raw = rawText.trim();
-        
-        // Wenn es eine URL ist, SKU extrahieren
+        // Wenn URL: SKU extrahieren
         var sku = raw;
         var urlMatch = raw.match(/[?&]sku=([^&]+)/);
         if (urlMatch) sku = urlMatch[1];
         
-        // Lookup
-        var art = articleMap[sku];
-        if (!art) {
-            // Fuzzy: versuche Startmatch
-            for (var k in articleMap) {
-                if (k.indexOf(sku.substring(0, 3)) === 0 || sku.indexOf(k.substring(0, 3)) === 0) {
-                    art = articleMap[k];
-                    break;
-                }
-            }
-        }
-        
-        if (art) {
-            scanArticle(art.id, art.sku);
-        } else {
-            document.getElementById('barcode-input').value = sku;
-            alert('Artikel mit "' + sku + '" nicht gefunden.');
-        }
+        // Input-Feld befüllen und absenden
+        document.getElementById('barcode-input').value = sku;
+        // Kurze Verzögerung damit User's den Scan sieht, dann auto-submit
+        setTimeout(function() {
+            document.querySelector('form').requestSubmit();
+        }, 300);
     }
-    
+
     function startCamera() {
+        var html5QrCode = new Html5Qrcode("reader");
         html5QrCode.start(
             { facingMode: "environment" },
             { fps: 10, qrbox: { width: 250, height: 250 } },
@@ -139,37 +90,19 @@
             function() {}
         ).catch(function(e) { console.log('Kamera-Fehler:', e); });
     }
-    
-    window.scanArticle = function(id, sku) {
-        // Formular ausfüllen und absenden
-        var form = document.getElementById('scan-form');
-        var hiddenId = document.getElementById('hidden-artikel-id');
-        if (!hiddenId) {
-            // Hidden-Feld erstellen falls nicht vorhanden
-            hiddenId = document.createElement('input');
-            hiddenId.type = 'hidden';
-            hiddenId.id = 'hidden-artikel-id';
-            hiddenId.name = 'artikel_id';
-            form.appendChild(hiddenId);
-        }
-        hiddenId.value = String(id);
-        // Fokus auf Notiz-Feld, damit man schnell tippen kann
-        var notiz = document.getElementById('notiz');
-        if (notiz) notiz.focus();
-    };
-    
+
     window.handleManual = function(e) {
         e.preventDefault();
         var input = document.getElementById('barcode-input');
         var val = input.value.trim();
         if (val) {
-            processBarcode(val);
-            input.value = '';
-            document.getElementById('notiz').value = '';
+            // Formular direkt absenden
+            var form = document.querySelector('form');
+            form.submit();
         }
         return false;
     };
-    
+
     startCamera();
 })();
 </script>

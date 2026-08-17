@@ -49,6 +49,15 @@ def init_db():
                 FOREIGN KEY (inventur_id) REFERENCES inventur(id),
                 FOREIGN KEY (artikel_id) REFERENCES artikel(id)
             );
+
+            -- Einfache Scan-Log-Tabelle (nur Text-Werte, keine Artikel-FK mehr)
+            CREATE TABLE IF NOT EXISTS inventur_scan_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                inventur_id INTEGER NOT NULL,
+                wert TEXT NOT NULL,
+                erfasst_am TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (inventur_id) REFERENCES inventur(id)
+            );
         """)
         
         # Migration: Altes inventur-Schema mit (artikel_id, soll, ist, differenz) 

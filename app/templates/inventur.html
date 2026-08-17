@@ -9,38 +9,18 @@
     <p class="mb-3 text-gray-700 dark:text-gray-300">Aktuell läuft eine Inventur.</p>
     <div class="flex gap-3">
         <a href="/inventur/scanner" class="btn btn-primary"><i class="ti ti-camera"></i> Weiter zur Scanner</a>
+        <a href="/inventur/abschluss" class="btn btn-outline"><i class="ti ti-checks"></i> Abschluss prüfen</a>
     </div>
 </div>
 {% endif %}
 
-<!-- Artikelliste -->
-<div class="card mb-6">
-    <h2 class="text-lg font-semibold mb-3">Artikel ({{ articles|length }})</h2>
-    {% if articles %}
-    <table class="table">
-        <thead><tr><th>Name</th><th>SKU</th><th>Aktueller Bestand</th></tr></thead>
-        <tbody>
-        {% for a in articles %}
-        <tr>
-            <td><a href="/artikel/{{ a.id }}" class="text-blue-600 dark:text-blue-400 hover:underline">{{ a.name }}</a></td>
-            <td class="font-mono text-sm">{{ a.sku }}</td>
-            <td>{% if a.menge <= a.mindestbestand %}<span class="badge badge-warning">{{ a.menge }}</span>{% else %}<span class="badge badge-ok">{{ a.menge }}</span>{% endif %}</td>
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p class="empty-state">Keine Artikel vorhanden.</p>
-    {% endif %}
-</div>
-
 <!-- Aktionen -->
 <div class="flex gap-3 flex-wrap">
-    <a href="/" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Zurück zum Dashboard</a>
     {% if not has_running %}
     <form method="post" action="/inventur/start">
         <button type="submit" class="btn btn-primary"><i class="ti ti-clipboard-check"></i> Inventur starten</button>
     </form>
     {% endif %}
+    <a href="/" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Zurück zum Dashboard</a>
 </div>
 {% endblock %}

@@ -39,7 +39,7 @@
             <i class="ti ti-coin-euro text-xl"></i>
         </div>
         <div>
-            <p class="text-2xl font-bold">{{ "%.2f"|format(gesamt_wert) }} &euro;</p>
+            <p class="text-2xl font-bold">{{ "%.2f"|format(gesamt_wert) }} €;</p>
             <p class="text-xs text-gray-500 dark:text-gray-400">Lagerwert</p>
         </div>
     </div>
@@ -67,51 +67,5 @@
 </div>
 {% endif %}
 
-<!-- Übersicht -->
-<div class="card">
-    <h2 class="text-lg font-semibold mb-3">Alle Artikel ({{ articles|length }})</h2>
-    {% if articles %}
-    <table class="table">
-        <thead><tr><th>ID</th><th>Name</th><th>SKU</th><th>Menge</th><th>Preis</th><th>Lagerort</th><th>Aktionen</th></tr></thead>
-        <tbody>
-        {% for a in articles %}
-        <tr>
-            <td class="text-gray-500 dark:text-gray-400">{{ a.id }}</td>
-            <td><a href="/artikel/{{ a.id }}" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">{{ a.name }}</a></td>
-            <td class="font-mono text-sm">{{ a.sku }}</td>
-            <td>{% if a.menge <= a.mindestbestand %}<span class="badge badge-warning">{{ a.menge }}</span>{% else %}<span class="badge badge-ok">{{ a.menge }}</span>{% endif %}</td>
-            <td>{{ "%.2f"|format(a.preis) }} &euro;</td>
-            <td>{{ a.lagerort or '&mdash;' }}</td>
-            <td>
-                <div class="split-btn" data-article="{{ a.id }}">
-                    <a href="/artikel/{{ a.id }}/edit" class="btn btn-outline btn-sm split-btn-main"><i class="ti ti-edit"></i></a>
-                    <button type="button" class="btn btn-outline btn-sm split-btn-arrow" onclick="this.parentElement.classList.toggle('active')"><i class="ti ti-chevron-down"></i></button>
-                    <div class="split-btn-dropdown">
-                        <a href="/artikel/{{ a.id }}/etikett" class="split-btn-item"><i class="ti ti-printer"></i> Etikett</a>
-                        <a href="/artikel/{{ a.id }}/qr" class="split-btn-item" target="_blank"><i class="ti ti-qrcode"></i> QR-Code</a>
-                        <a href="/artikel/{{ a.id }}/loeschen" class="split-btn-item danger"><i class="ti ti-trash"></i> Löschen</a>
-                    </div>
-                </div>
-            </td>
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p class="empty-state"><i class="ti ti-package-off text-4xl block mb-2"></i>Noch keine Artikel vorhanden.<br><a href="/artikel/neu" class="btn btn-primary mt-2">Ersten Artikel anlegen</a></p>
-    {% endif %}
-</div>
-<script>
-// Split-Button: Klick außerhalb schließt Dropdowns
-document.addEventListener('click', function(e) {
-    var target = e.target;
-    var insideSplitBtn = target.closest('.split-btn');
-    if (!insideSplitBtn) {
-        var buttons = document.querySelectorAll('.split-btn');
-        for (var i = 0; i < buttons.length; i++) {
-            buttons[i].classList.remove('active');
-        }
-    }
-});
-</script>
+<a href="/artikel" class="btn btn-primary"><i class="ti ti-list"></i> Alle Artikel verwalten</a>
 {% endblock %}
